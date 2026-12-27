@@ -71,8 +71,49 @@ require_shared_agents() {
       return 1
     fi
   done
-  if [[ ! -f "$source_dir/skills/ship-task/SKILL.md" ]]; then
-    printf 'Missing shared skill: %s\n' "$source_dir/skills/ship-task/SKILL.md" >&2
+  local skill
+  for skill in ship-task design-work implement-task test-task review-task verify-task deliver-task start-project work-status; do
+    if [[ ! -f "$source_dir/skills/$skill/SKILL.md" ]]; then
+      printf 'Missing shared skill: %s\n' "$source_dir/skills/$skill/SKILL.md" >&2
+      return 1
+    fi
+  done
+  if [[ ! -f "$source_dir/skills/_shared/workflow-contract.md" ]]; then
+    printf 'Missing shared workflow contract.\n' >&2
     return 1
   fi
+}
+
+# Install each canonical skill, plus the shared reference generated from one
+# source. Native adapters differ only in install root and UI metadata.
+install_shared_skills() {
+  local source_dir="$1"
+  local skills_dir="$2"
+  local host="$3"
+  local file name dest
+  for file in "$source_dir"/skills/*/SKILL.md; do
+    [[ -f "$file" && ! -L "$file" ]] || return 1
+    name="$(basename "$(dirname "$file")")"
+    case "$name" in
+      *[!a-z0-9-]*|''|-*) printf 'Invalid skill name: %s\n' "$name" >&2; return 1 ;;
+    esac
+    dest="$skills_dir/$name"
+    if [[ "$host" == codex ]]; then
+      install_file "$dest/SKILL.md" "$file"
+    else
+      # Explicit command invocation is host metadata, not shared skill logic.
+      awk 'BEGIN { n=0 } /^---$/ { n++; if (n==2) print "disable-model-invocation: true" } { print }' "$file" |
+        install_file "$dest/SKILL.md"
+    fi
+    install_file "$dest/references/workflow-contract.md" "$source_dir/skills/_shared/workflow-contract.md"
+    if [[ "$host" == codex ]]; then
+      {
+        printf 'interface:\n'
+        printf '  display_name: "%s"\n' "$name"
+        printf '  short_description: "Run the %s engineering skill."\n' "$name"
+        printf '  default_prompt: "Run %s for this request."\n' "$name"
+        printf 'policy:\n  allow_implicit_invocation: false\n'
+      } | install_file "$dest/agents/openai.yaml"
+    fi
+  done
 }

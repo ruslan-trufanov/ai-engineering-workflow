@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generate GitHub Copilot-native agents and install the shared ship-task skill.
+# Generate GitHub Copilot-native agents and install shared engineering skills.
 # Usage: install.sh <source_dir> <target_dir>
 #
 # Based on documented Copilot custom agent profiles and agent skills:
@@ -16,9 +16,9 @@ source "$SOURCE_DIR/adapters/lib.sh"
 require_shared_agents "$SOURCE_DIR"
 
 AGENTS_DIR="$TARGET_DIR/.github/agents"
-SKILL_DIR="$TARGET_DIR/.github/skills/ship-task"
+SKILLS_DIR="$TARGET_DIR/.github/skills"
 
-mkdir -p "$AGENTS_DIR" "$SKILL_DIR"
+mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 
 # Tool-specific metadata. Bodies come only from shared agents/*.md.
 # Omit `model` so Copilot inherits the default/parent model.
@@ -50,7 +50,7 @@ printf 'Installing GitHub Copilot adapter into %s\n' "$TARGET_DIR"
 # Document this as partial native restriction + instruction-based limits.
 write_copilot_agent \
   "planner" \
-  "Read-only senior architect. Use to understand a request, inspect code, and produce a minimal implementation plan with acceptance criteria before any coding." \
+  "Read-only senior architect. Use to plan projects, decompose larger requests, or produce atomic task plans and acceptance criteria before coding." \
   '"read", "search", "execute"'
 
 write_copilot_agent \
@@ -60,12 +60,12 @@ write_copilot_agent \
 
 write_copilot_agent \
   "test-engineer" \
-  "Senior test engineer. Use after implementation to design and write automated tests against acceptance criteria in the same worktree without changing production code." \
+  "Senior test engineer. Use for approved test-only work or after implementation; write tests against acceptance criteria without changing production code." \
   ""
 
 write_copilot_agent \
   "code-reviewer" \
-  "Independent read-only code reviewer. Use after implementation and testing to inspect the real diff against the approved plan and report severity-ranked findings." \
+  "Independent read-only code reviewer. Inspect an explicit actual diff against requirements and approved scope where available; report severity-ranked findings." \
   '"read", "search", "execute"'
 
 write_copilot_agent \
@@ -73,9 +73,9 @@ write_copilot_agent \
   "Independent read-only test quality reviewer. Use after testing to assess whether tests meaningfully cover requirements and would catch a broken implementation." \
   '"read", "search", "execute"'
 
-install_file "$SKILL_DIR/SKILL.md" "$SOURCE_DIR/skills/ship-task/SKILL.md"
+install_shared_skills "$SOURCE_DIR" "$SKILLS_DIR" copilot
 
 printf 'Copilot adapter done.\n'
 printf 'Agents: %s\n' "$AGENTS_DIR"
-printf 'Skill:  %s\n' "$SKILL_DIR"
+printf 'Skills: %s\n' "$SKILLS_DIR"
 printf 'Note: omitting edit from tools blocks file edits; execute is still available for inspection and can mutate via shell — instructions forbid that for read-only roles.\n'

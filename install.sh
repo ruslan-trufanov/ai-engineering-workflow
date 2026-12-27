@@ -14,9 +14,9 @@ Usage: install.sh <cursor|codex|copilot|all>
 Run from the root of a target Git repository. Installs native adapter
 configuration generated from the shared agents/ and skills/ definitions.
 
-  cursor   Install Cursor agents and ship-task skill
-  codex    Install Codex agents and ship-task skill
-  copilot  Install GitHub Copilot agents and ship-task skill
+  cursor   Install Cursor agents and engineering skills
+  codex    Install Codex agents and engineering skills
+  copilot  Install GitHub Copilot agents and engineering skills
   all      Install all adapters
 
 Never modifies AGENTS.md, .gitignore, application source, unrelated
@@ -100,15 +100,15 @@ printf 'Command: %s\n' "$COMMAND"
 printf 'Target:  %s\n' "$TARGET_DIR"
 if $install_cursor; then
   printf 'Cursor agents:  %s/.cursor/agents\n' "$TARGET_DIR"
-  printf 'Cursor skill:   %s/.cursor/skills/ship-task\n' "$TARGET_DIR"
+  printf 'Cursor skills:   %s/.cursor/skills\n' "$TARGET_DIR"
 fi
 if $install_codex; then
   printf 'Codex agents:   %s/.codex/agents\n' "$TARGET_DIR"
-  printf 'Codex skill:    %s/.agents/skills/ship-task\n' "$TARGET_DIR"
+  printf 'Codex skills:    %s/.agents/skills\n' "$TARGET_DIR"
 fi
 if $install_copilot; then
   printf 'Copilot agents: %s/.github/agents\n' "$TARGET_DIR"
-  printf 'Copilot skill:  %s/.github/skills/ship-task\n' "$TARGET_DIR"
+  printf 'Copilot skills:  %s/.github/skills\n' "$TARGET_DIR"
 fi
 printf '\nAGENTS.md was not modified.\n'
 printf 'Re-run this installer to update previously installed agents and skills.\n'
