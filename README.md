@@ -147,9 +147,31 @@ Prefer editing shared `agents/*.md` and re-running the installer when you want p
 | Layer | Owns |
 | --- | --- |
 | This repository | Universal roles + `ship-task` orchestration |
-| Target `AGENTS.md` / project docs | App architecture, commands, conventions, constraints |
+| Target `AGENTS.md` / project docs | App architecture, commands, conventions, constraints, role extensions |
 
-Shared agents are told to read and respect project instructions. Do not put application-specific logic in this repository.
+All agents read and respect project instructions. **Project-Specific Extensions** (role extras under Agent Extensions) are wired only into the writing agents: `developer` and `test-engineer`. Do not put application-specific logic in this repository.
+
+### Extend a writing role in one project only
+
+In that project's `AGENTS.md`:
+
+```markdown
+## Agent Extensions
+
+### developer
+
+- Also own migrations and feature flags for this change.
+- Update public API docs when endpoints change.
+- Run `npm run typecheck` before reporting verification.
+
+### test-engineer
+
+- Prefer the existing Playwright suite for UI flows.
+```
+
+Use the agent name as the subsection (`developer`, `test-engineer`). These are additive requirements for those roles only. If they conflict with the shared role or the approved plan, the agent must report the conflict instead of silently ignoring it.
+
+After updating shared agent definitions, re-run `install.sh` in each project so generated native agent files pick up the change.
 
 ## Add another adapter
 
