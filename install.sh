@@ -3,19 +3,21 @@
 # Usage (from a target repo root):
 #   /path/to/ai-engineering-workflow/install.sh cursor
 #   /path/to/ai-engineering-workflow/install.sh codex
+#   /path/to/ai-engineering-workflow/install.sh copilot
 #   /path/to/ai-engineering-workflow/install.sh all
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: install.sh <cursor|codex|all>
+Usage: install.sh <cursor|codex|copilot|all>
 
 Run from the root of a target Git repository. Installs native adapter
 configuration generated from the shared agents/ and skills/ definitions.
 
-  cursor  Install Cursor agents and ship-task skill
-  codex   Install Codex agents and ship-task skill
-  all     Install both adapters
+  cursor   Install Cursor agents and ship-task skill
+  codex    Install Codex agents and ship-task skill
+  copilot  Install GitHub Copilot agents and ship-task skill
+  all      Install all adapters
 
 Never modifies AGENTS.md, .gitignore, application source, unrelated
 agents/skills, unrelated tool config, or Git configuration.
@@ -29,7 +31,7 @@ fi
 
 COMMAND="$1"
 case "$COMMAND" in
-  cursor|codex|all) ;;
+  cursor|codex|copilot|all) ;;
   -h|--help|help)
     usage
     exit 0
@@ -65,12 +67,15 @@ printf '\n'
 
 install_cursor=false
 install_codex=false
+install_copilot=false
 case "$COMMAND" in
   cursor) install_cursor=true ;;
   codex) install_codex=true ;;
+  copilot) install_copilot=true ;;
   all)
     install_cursor=true
     install_codex=true
+    install_copilot=true
     ;;
 esac
 
@@ -84,17 +89,26 @@ if $install_codex; then
   printf '\n'
 fi
 
+if $install_copilot; then
+  bash "$SOURCE_DIR/adapters/copilot/install.sh" "$SOURCE_DIR" "$TARGET_DIR"
+  printf '\n'
+fi
+
 printf '%s\n' 'Installation summary'
 printf '%s\n' '-------------------'
 printf 'Command: %s\n' "$COMMAND"
 printf 'Target:  %s\n' "$TARGET_DIR"
 if $install_cursor; then
-  printf 'Cursor agents: %s/.cursor/agents\n' "$TARGET_DIR"
-  printf 'Cursor skill:  %s/.cursor/skills/ship-task\n' "$TARGET_DIR"
+  printf 'Cursor agents:  %s/.cursor/agents\n' "$TARGET_DIR"
+  printf 'Cursor skill:   %s/.cursor/skills/ship-task\n' "$TARGET_DIR"
 fi
 if $install_codex; then
-  printf 'Codex agents:  %s/.codex/agents\n' "$TARGET_DIR"
-  printf 'Codex skill:   %s/.agents/skills/ship-task\n' "$TARGET_DIR"
+  printf 'Codex agents:   %s/.codex/agents\n' "$TARGET_DIR"
+  printf 'Codex skill:    %s/.agents/skills/ship-task\n' "$TARGET_DIR"
+fi
+if $install_copilot; then
+  printf 'Copilot agents: %s/.github/agents\n' "$TARGET_DIR"
+  printf 'Copilot skill:  %s/.github/skills/ship-task\n' "$TARGET_DIR"
 fi
 printf '\nAGENTS.md was not modified.\n'
 printf 'Re-run this installer to update previously installed agents and skills.\n'

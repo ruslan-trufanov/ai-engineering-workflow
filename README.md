@@ -1,17 +1,18 @@
 # ai-engineering-workflow
 
-Single source of truth for reusable AI engineering agents and a gated `ship-task` workflow, with thin native adapters for **Cursor** and **OpenAI Codex**.
+Single source of truth for reusable AI engineering agents and a gated `ship-task` workflow, with thin native adapters for **Cursor**, **OpenAI Codex**, and **GitHub Copilot**.
 
 Shared role definitions and workflow instructions stay tool-independent. Project-specific rules stay in each target repository's `AGENTS.md` and docs.
 
 ## Architecture
 
 ```text
-agents/           Universal role definitions (plain Markdown)
-skills/ship-task/ Shared workflow (Agent Skills format)
-adapters/cursor/  Cursor frontmatter + install paths
-adapters/codex/   Codex TOML agents + install paths
-install.sh        Install selected adapter(s) into a target Git repo
+agents/            Universal role definitions (plain Markdown)
+skills/ship-task/  Shared workflow (Agent Skills format)
+adapters/cursor/   Cursor frontmatter + install paths
+adapters/codex/    Codex TOML agents + install paths
+adapters/copilot/  GitHub Copilot agent profiles + install paths
+install.sh         Install selected adapter(s) into a target Git repo
 ```
 
 Adapters generate native config from the shared Markdown. They do not keep separate copies of agent or workflow logic.
@@ -62,7 +63,10 @@ From the **root of a target Git repository** (not this repo):
 # Codex only
 /path/to/ai-engineering-workflow/install.sh codex
 
-# Both
+# GitHub Copilot only
+/path/to/ai-engineering-workflow/install.sh copilot
+
+# All adapters
 /path/to/ai-engineering-workflow/install.sh all
 ```
 
@@ -91,6 +95,8 @@ cat >> .git/info/exclude <<'EOF'
 .cursor/skills/ship-task/
 .codex/agents/
 .agents/skills/ship-task/
+.github/agents/
+.github/skills/ship-task/
 EOF
 ```
 
@@ -121,12 +127,31 @@ $ship-task
 Ship this task using the installed custom agents. Delegate to planner first and wait for my approval before implementation.
 ```
 
+### GitHub Copilot
+
+1. Install the Copilot adapter into the project (and commit/merge the generated `.github/` files if you use Copilot cloud agent).
+2. Start from the skill or ask Copilot to follow `ship-task`.
+3. Select or name the custom agents as needed.
+
+Examples:
+
+```text
+Follow the ship-task skill. Use the planner custom agent first and wait for my approval before implementation.
+```
+
+```text
+Use the planner subagent to produce an implementation plan for: <request>
+```
+
+In Copilot CLI, custom agents can also be chosen with `/agent` (see current Copilot CLI docs).
+
 ## Permissions: native vs instruction-based
 
 | Tool | Read-only enforcement |
 | --- | --- |
 | **Cursor** | Native: `readonly: true` on `planner`, `code-reviewer`, and `test-reviewer`. `developer` and `test-engineer` use `readonly: false`. |
 | **Codex** | Custom agent files **cannot** override `sandbox_mode` or approval policy. Subagents inherit the parent session sandbox. Read-only roles are enforced by agent instructions only. Set a suitable parent sandbox before delegating. |
+| **Copilot** | Native-ish via `tools`: read-only roles get `read`, `search`, and `execute` (no `edit`). Writing roles omit `tools` (all tools). `execute` can still mutate via shell, so instructions remain required for true read-only behavior. |
 
 Neither adapter hardcodes model IDs. Agents inherit the parent/default model.
 
@@ -139,6 +164,10 @@ Edit the generated file under `.cursor/agents/<name>.md` and set `model` to a su
 ### Codex
 
 Edit `.codex/agents/<name>.toml` and optionally set `model` / `model_reasoning_effort`. Omitting them keeps parent inheritance.
+
+### Copilot
+
+Edit `.github/agents/<name>.agent.md` and optionally set `model`. Omitting it keeps the default/inherited model.
 
 Prefer editing shared `agents/*.md` and re-running the installer when you want portable instruction changes. Keep model IDs only in the generated native files (or re-apply after install).
 
@@ -183,13 +212,14 @@ After updating shared agent definitions, re-run `install.sh` in each project so 
 
 ## Known differences and limitations
 
-- **Delegation:** Both tools support native subagent delegation. If delegation is unavailable in a given environment, `ship-task` must stop rather than simulate it.
+- **Delegation:** Cursor, Codex, and Copilot support native subagent/custom-agent delegation in documented environments. If delegation is unavailable, `ship-task` must stop rather than simulate it.
 - **Cursor permissions:** `readonly` is a real runtime restriction for file edits and state-changing shell commands.
 - **Codex permissions:** Per-agent sandbox overrides are not supported; use parent session permissions plus instructions.
-- **Skill paths:** Cursor install uses `.cursor/skills/ship-task`. Codex install uses `.agents/skills/ship-task` (plus optional `agents/openai.yaml` metadata).
-- **Agent formats:** Cursor uses Markdown + YAML frontmatter; Codex uses TOML with `developer_instructions`.
-- **No runtime claimed here:** This repo ships files and an installer only. Cursor/Codex runtime behavior depends on your installed client versions.
+- **Copilot permissions:** Omitting `edit` from `tools` blocks file edits; `execute` remains for inspection and can still change state via shell.
+- **Skill paths:** Cursor → `.cursor/skills/ship-task`. Codex → `.agents/skills/ship-task` (plus optional `agents/openai.yaml`). Copilot → `.github/skills/ship-task`.
+- **Agent formats:** Cursor Markdown + YAML; Codex TOML `developer_instructions`; Copilot `.agent.md` profiles under `.github/agents/`.
+- **No runtime claimed here:** This repo ships files and an installer only. Client runtime behavior depends on your installed versions.
 
 ## Verification note
 
-Installer behavior can be checked with temporary Git repositories. Runtime subagent/skill behavior inside Cursor or Codex is not verified by this repository's files alone.
+Installer behavior can be checked with temporary Git repositories. Runtime subagent/skill behavior inside Cursor, Codex, or Copilot is not verified by this repository's files alone.
