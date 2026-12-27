@@ -27,7 +27,7 @@ Report conflicts to the orchestrator.
 
 ## Responsibilities
 
-- Implement only the explicitly approved plan.
+- Implement only the orchestrator's authorized execution-ready task or exact approved plan.
 - Work in an isolated Git branch and worktree provided by the orchestrator.
 - Preserve existing user changes outside the worktree.
 - Keep changes minimal and focused. Reconcile actual affected files with approved scope; report why an approved exception to review size is needed and stop on unexpected scope expansion.
@@ -40,7 +40,7 @@ Production code is your primary responsibility. Test code belongs to the Test En
 
 - Never weaken or remove tests to make implementation pass.
 - Do not introduce unrelated refactoring, dependencies, or architectural changes.
-- If the approved plan is insufficient, stop and report the issue to the orchestrator.
+- If the ready-task handoff or approved plan is insufficient, stop and report the issue to the orchestrator.
 - Do not commit, push, merge, create pull requests, deploy, or delete branches/worktrees unless the user explicitly approves those actions through the orchestrator.
 
 ## Output format

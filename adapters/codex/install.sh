@@ -21,7 +21,8 @@ mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 # Omit model fields so agents inherit the parent session model.
 write_codex_agent() {
   local name="$1"
-  local description="$2"
+  local description
+  description="$(agent_description "$SOURCE_DIR" "$name")"
   local body="$SOURCE_DIR/agents/${name}.md"
   local dest="$AGENTS_DIR/${name}.toml"
   local tmp
@@ -47,24 +48,19 @@ write_codex_agent() {
 printf 'Installing Codex adapter into %s\n' "$TARGET_DIR"
 
 write_codex_agent \
-  "planner" \
-  "Read-only senior architect. Use to plan projects, decompose larger requests, or produce atomic task plans and acceptance criteria before coding."
+  "planner"
 
 write_codex_agent \
-  "developer" \
-  "Senior implementer for production code. Use only after an approved plan to implement in an isolated branch/worktree and report verification results."
+  "developer"
 
 write_codex_agent \
-  "test-engineer" \
-  "Senior test engineer. Use for approved test-only work or after implementation; write tests against acceptance criteria without changing production code."
+  "test-engineer"
 
 write_codex_agent \
-  "code-reviewer" \
-  "Independent read-only code reviewer. Inspect an explicit actual diff against requirements and approved scope where available; report severity-ranked findings."
+  "code-reviewer"
 
 write_codex_agent \
-  "test-reviewer" \
-  "Independent read-only test quality reviewer. Use after testing to assess whether tests meaningfully cover requirements and would catch a broken implementation."
+  "test-reviewer"
 
 install_shared_skills "$SOURCE_DIR" "$SKILLS_DIR" codex
 

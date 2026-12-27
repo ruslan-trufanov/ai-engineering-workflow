@@ -7,7 +7,7 @@ Read [workflow contract](references/workflow-contract.md).
 ## Input
 Explicit task, plan/diff or target ref/worktree and approved verification scope. Confirm target if absent or ambiguous.
 ## Preconditions
-Git state and required checks are known from agreed plan/project instructions/CI. Identify safe test environment. Gate requirements and exceptions must be explicit; do not treat missing commands as passing. No new required agent; root runs tool-backed checks.
+Git state and required checks are known from the ready-task handoff or agreed plan/project instructions/CI. Identify safe test environment. Gate requirements and exceptions must be explicit; do not treat missing commands as passing. No new required agent; root runs tool-backed checks.
 ## Steps
 Run authorized project checks (e.g. targeted tests, lint, typecheck, build as applicable), preserving actual exit codes and execution output. Check scope and criteria evidence, required independent reviews and known baseline problems. Distinguish FAIL, NOT RUN and NOT APPLICABLE; empty or skipped required tests do not pass. Capture the final change snapshot and reject stale evidence. If any required check cannot run, explain why; do not modify source or silently omit it.
 ## Output

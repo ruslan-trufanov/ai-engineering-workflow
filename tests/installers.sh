@@ -27,7 +27,17 @@ for host in cursor codex copilot all; do
       copilot) agents=.github/agents; skills=.github/skills; suffix=.agent.md ;;
     esac
     if [[ "$host" == "$check" || "$host" == all ]]; then
-      for role in "${ROLES[@]}"; do test -s "$target/$agents/$role$suffix"; done
+      for role in "${ROLES[@]}"; do
+        agent_file="$target/$agents/$role$suffix"
+        test -s "$agent_file"
+        description="$(awk -F '\t' -v name="$role" '$1 == name {print $2}' "$SOURCE/agents/descriptions.tsv")"
+        test -n "$description"
+        if [[ "$check" == codex ]]; then
+          grep -Fxq "description = \"$description\"" "$agent_file"
+        else
+          grep -Fxq "description: \"$description\"" "$agent_file"
+        fi
+      done
       for skill in "${SKILLS[@]}"; do
         if [[ "$check" == codex ]]; then
           cmp "$SOURCE/skills/$skill/SKILL.md" "$target/$skills/$skill/SKILL.md"

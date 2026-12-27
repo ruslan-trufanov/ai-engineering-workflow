@@ -21,8 +21,9 @@ mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 # readonly: native Cursor permission enforcement where supported.
 write_cursor_agent() {
   local name="$1"
-  local description="$2"
-  local readonly="$3"
+  local description
+  description="$(agent_description "$SOURCE_DIR" "$name")"
+  local readonly="$2"
   local body="$SOURCE_DIR/agents/${name}.md"
   local dest="$AGENTS_DIR/${name}.md"
 
@@ -41,27 +42,22 @@ printf 'Installing Cursor adapter into %s\n' "$TARGET_DIR"
 
 write_cursor_agent \
   "planner" \
-  "Read-only senior architect. Use to plan projects, decompose larger requests, or produce atomic task plans and acceptance criteria before coding." \
   "true"
 
 write_cursor_agent \
   "developer" \
-  "Senior implementer for production code. Use only after an approved plan to implement in an isolated branch/worktree and report verification results." \
   "false"
 
 write_cursor_agent \
   "test-engineer" \
-  "Senior test engineer. Use for approved test-only work or after implementation; write tests against acceptance criteria without changing production code." \
   "false"
 
 write_cursor_agent \
   "code-reviewer" \
-  "Independent read-only code reviewer. Inspect an explicit actual diff against requirements and approved scope where available; report severity-ranked findings." \
   "true"
 
 write_cursor_agent \
   "test-reviewer" \
-  "Independent read-only test quality reviewer. Use after testing to assess whether tests meaningfully cover requirements and would catch a broken implementation." \
   "true"
 
 install_shared_skills "$SOURCE_DIR" "$SKILLS_DIR" cursor

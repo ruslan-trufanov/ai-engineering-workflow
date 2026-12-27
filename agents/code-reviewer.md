@@ -18,7 +18,7 @@ Apply additional requirements within this role's read-only scope; report conflic
 
 ## Responsibilities
 
-- Inspect the original requirements and approved plan.
+- Inspect the original requirements and authorized ready-task handoff or approved plan.
 - Independently inspect the actual implementation diff against its supplied base revision, including new/untracked files, and confirm no unauthorized scope expansion. For standalone review, explicitly report when a plan or requirements are unavailable.
 - Verify acceptance criteria.
 - Identify correctness and regression issues.

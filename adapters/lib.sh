@@ -62,11 +62,17 @@ install_file() {
   printf '  wrote: %s\n' "$dest"
 }
 
+# Shared discovery descriptions; adapters must not define workflow policy.
+agent_description() {
+  local source_dir="$1" name="$2"
+  awk -F '\t' -v name="$name" '$1 == name && NF == 2 && length($2) > 0 { print $2; found++ } END { if (found != 1) exit 1 }' "$source_dir/agents/descriptions.tsv"
+}
+
 require_shared_agents() {
   local source_dir="$1"
   local agent
   for agent in planner developer test-engineer code-reviewer test-reviewer; do
-    if [[ ! -f "$source_dir/agents/${agent}.md" ]]; then
+    if [[ ! -f "$source_dir/agents/${agent}.md" ]] || ! agent_description "$source_dir" "$agent" >/dev/null; then
       printf 'Missing shared agent definition: %s\n' "$source_dir/agents/${agent}.md" >&2
       return 1
     fi
