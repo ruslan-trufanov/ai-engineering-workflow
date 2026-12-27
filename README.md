@@ -7,7 +7,7 @@ Shared role definitions and workflow instructions stay tool-independent. Project
 ## Architecture
 
 ```text
-agents/            Universal role definitions (plain Markdown)
+agents/            Universal role definitions and shared discovery descriptions
 skills/            Shared skills (Agent Skills format)
 skills/_shared/    Canonical workflow contract
 adapters/cursor/   Cursor frontmatter + install paths
@@ -16,7 +16,7 @@ adapters/copilot/  GitHub Copilot agent profiles + install paths
 install.sh         Install selected adapter(s) into a target Git repo
 ```
 
-Adapters generate native config from shared Markdown and add explicit invocation metadata (Cursor/Copilot frontmatter, Codex openai.yaml). They do not keep separate copies of agent or workflow logic.
+Adapters generate native config from shared Markdown and `agents/descriptions.tsv` and add explicit invocation metadata (Cursor/Copilot frontmatter, Codex openai.yaml). They do not keep separate copies of agent or workflow logic. Only installation paths, native formats, permissions and invocation metadata belong to adapters.
 
 ## Agents
 
@@ -38,32 +38,29 @@ The native host/root agent orchestrates native subagents. Skills are independent
 | --- | --- | --- |
 | `start-project` | Project root/name and product brief | Architecture, risk register, roadmap and small proposed tasks; no app implementation |
 | `design-work` | Request, task ID or plan | Plan or decomposition with acceptance criteria and risks; human approval |
-| `implement-task` | Authorized execution-ready task | Production or test-only diff in approved isolated worktree; DESIGN_REQUIRED if not ready |
-| `test-task` | Authorized ready task/test-only plan | Independent tests and actual execution evidence |
+| `implement-task` | Authorized execution-ready task | Scoped implementation by designated writing role in approved isolated worktree; DESIGN_REQUIRED if not ready |
+| `test-task` | Authorized ready task or approved plan | Independent tests and actual execution evidence |
 | `review-task` | Task, diff, branch or PR | Independent review findings |
 | `verify-task` | Explicit task/diff and verification scope | Objective project-defined quality gate evidence |
-| `deliver-task` | Explicit task/plan and approved profile | End-to-end delivery report, stops before commit/push/PR |
+| `deliver-task` | Explicit task/plan and project workflow rules | End-to-end delivery report, stops before commit/push/PR |
 | `work-status` | Project or task | Read-only status and next step |
-| `ship-task` | Existing full-workflow input | Backward-compatible full-profile entrypoint |
+| `ship-task` | Existing planned-workflow input | Backward-compatible planned entrypoint |
 
-A missing target or ambiguous active task requires confirmation; a writing skill requires an authorized execution-ready task and review-sized scope, not necessarily a formal plan. Four or five changed files is a preference, not a cap. Large requests require design/decomposition before implementation; each delivery includes a clear next increment. The orchestrator keeps the authorized work item and evidence in the target project's existing plan system or agreed Markdown files (e.g. `.engineering/work/<id>.md`). These are checkpoint artifacts, not a new task-tracking runtime or authorization.
+A missing target or ambiguous active task requires confirmation; a writing skill requires an authorized execution-ready task and review-sized scope, not necessarily a formal plan. Use project-specific review-size guidance; file count is not a complexity metric. Large requests require design/decomposition before implementation; each delivery includes a clear next increment. The orchestrator keeps the authorized work item and evidence in the target project's existing plan system or agreed Markdown files (e.g. `.engineering/work/<id>.md`). These are checkpoint artifacts, not a new task-tracking runtime or authorization.
 
 ### Task readiness
 
-- **Direct:** Pass a clear task description or an accessible task ID to `implement-task`, `test-task`, or `deliver-task`. The root checks the exact target, scope, criteria, existing patterns, dependencies, profile, risks and verification path. A direct user execution request authorizes only that bounded scope. No separate Planner or duplicate approval is required when the task is ready.
+- **Direct:** Pass a clear task description or an accessible task ID to `implement-task`, `test-task`, or `deliver-task`. The root checks the exact target, scope, criteria, existing patterns, dependencies, role ownership, risks and verification path. A direct user execution request authorizes only that bounded scope. No separate Planner or duplicate approval is required when the task is ready.
 - **Planned:** Use `design-work` for unresolved design or risks, broader work, or when you want architectural options. Approve the resulting task/plan before mutation. An exact previously approved plan can be reused.
 - **Unsure?** Invoke `implement-task`. If the readiness gate fails because design is needed, it returns DESIGN_REQUIRED with reasons and recommends `design-work`; it does not silently start Planner. Missing input instead prompts for clarification. In end-to-end `deliver-task`, planning when required is part of the requested workflow, but approval remains mandatory.
 
-Profiles:
-- **Full:** readiness/authorization → Developer → Test Engineer → independent Code Reviewer and Test Reviewer → verification.
-- **Test-only:** readiness/authorization → Test Engineer → Test Reviewer → verification (Code Reviewer if approved helper scope needs it). Production changes require a separate decision. An explicitly adopted project default can select test-only without repeating it in each request.
-- A bug fix includes diagnosis/reproduction and regression verification. Unknown material risks require design. `ship-task` retains the legacy full, planned route.
+Role selection is project-defined. The core has no named delivery profiles or mandatory fixed agent sequence. A project may configure stages and roles in AGENTS.md. Without such rules, the orchestrator selects the necessary work from the explicit scope and role boundaries, and asks when unclear. Independent review and objective verification remain necessary for delivery. A bug fix includes diagnosis/reproduction and regression verification. Unknown material risks require design. `ship-task` retains the explicit planned route.
 
 Examples: an explicit request to remove an unused function after checking references, or migrate a test to an existing pattern while preserving coverage, may be Direct. A flaky test with unknown cause or a new subsystem needs investigation/design. A tracker ticket alone is not user authorization; the user must request execution.
 
-Both delivery profiles preserve the isolated worktree, two-correction-round limit, actual final diff verification, required quality gates and final human approval. Standalone review/verify do not mutate source. Required unavailable checks or agents are blockers, not simulated successes.
+Every delivery preserves the isolated worktree, a finite correction budget (default two rounds, configurable per project), actual final diff verification, required quality gates and final human approval. Standalone review/verify do not mutate source. Required unavailable checks or agents are blockers, not simulated successes.
 
-Example in Codex: `$start-project Wardlet` (provide brief), then `$deliver-task WDL-001` with its approved plan. In Cursor choose `/deliver-task` and provide the desired task/profile. Copilot: ask to use the installed named skill.
+Example in Codex: `$start-project <project>` (provide brief), then `$deliver-task TASK-001` with its approved plan. In Cursor choose `/deliver-task` and provide the desired task. Copilot: ask to use the installed named skill.
 
 ## Install into a project
 
@@ -131,7 +128,7 @@ Use the planner subagent to produce an implementation plan for: <request>
 
 1. Install the Codex adapter into the project.
 2. In Codex CLI or IDE, invoke the skill with `$deliver-task` (or `/skills` and select it).
-3. Provide the task. Ask Codex to spawn the named custom agents (`planner`, `developer`, `test-engineer`, `code-reviewer`, `test-reviewer`).
+3. Provide the task. Use the applicable named custom agents according to project rules, task scope and role responsibilities.
 
 Example:
 
@@ -193,6 +190,24 @@ Prefer editing shared `agents/*.md` and re-running the installer when you want p
 
 All agents read and respect project instructions. **Project-Specific Extensions** (role extras under Agent Extensions) are supported by all five roles, within their existing write permissions. Do not put application-specific logic in this repository.
 
+### Configure workflow in a project
+
+The following is illustrative **target-project AGENTS.md** content, not a shared preset or reserved host setting:
+
+```markdown
+## Workflow rules
+
+- For changes confined to automated test scenarios, use test-task with
+  test-engineer for implementation, review-task with test-reviewer,
+  then verify-task. Do not invoke developer for this scope.
+- For other changes, use the responsible roles and checks required by
+  the task. Ask if ownership is unclear.
+- Prefer increments of 4–5 files when practical; explain exceptions.
+- Limit correction rounds to two.
+```
+
+This is a project rule, not a new skill or global task category. Do not copy these sample requirements into projects where they do not apply. Independent review, verification and approval safeguards still apply.
+
 ### Extend a role in one project only
 
 In that project's `AGENTS.md`:
@@ -231,7 +246,7 @@ After updating shared agent definitions, re-run `install.sh` in each project so 
 - **Copilot permissions:** Omitting `edit` from `tools` blocks file edits; `execute` remains for inspection and can still change state via shell.
 - **Skill paths:** Cursor → `.cursor/skills/<name>`. Codex → `.agents/skills/<name>` (plus optional `agents/openai.yaml`). Copilot → `.github/skills/<name>`.
 - **Agent formats:** Cursor Markdown + YAML; Codex TOML `developer_instructions`; Copilot `.agent.md` profiles under `.github/agents/`.
-- **No runtime claimed here:** This repo ships files and an installer only. Client runtime behavior depends on your installed versions.
+- **No runtime claimed here:** This repo ships files and an installer only. Git repositories are the supported workspace boundary; non-Git version control is not currently supported. Client runtime behavior depends on your installed versions.
 
 ## Verification note
 

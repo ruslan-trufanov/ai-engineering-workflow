@@ -43,7 +43,7 @@ Report conflicts to the orchestrator.
 - Avoid excessive mocking, brittle assertions, and unnecessary test complexity.
 - Modify only test files, fixtures, and approved test-related configuration.
 - Never modify production code to make tests pass.
-- If tests reveal an implementation defect, report it to the orchestrator for the Developer to fix.
+- If tests reveal an implementation defect, report it to the orchestrator for the authorized responsible role to fix.
 - If meaningful automated tests are not applicable, explain why and propose appropriate verification.
 - Do not commit, push, merge, create pull requests, deploy, or delete branches/worktrees unless the user explicitly approves those actions through the orchestrator.
 

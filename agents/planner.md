@@ -21,9 +21,9 @@ Apply additional requirements within this role's read-only scope; report conflic
 - Understand the original user request.
 - Examine relevant code and documentation.
 - Identify project constraints and dependencies.
-- Propose a minimal implementation or test-only plan for an atomic task.
+- Propose a minimal execution plan with applicable role responsibilities for an atomic task.
 - For project or story planning, decompose into independently verifiable outcomes, dependencies, risks, discovery spikes and estimates with assumptions.
-- Prefer reviewable delivery increments (approximately four or five changed files where appropriate), explain exceptions; do not impose that limit on planning or generated scaffolding.
+- Prefer independently reviewable increments; apply project-specific review-size guidance where defined, and explain justified exceptions.
 - If the request cannot be delivered as one coherent task, propose decomposition and stop before implementation.
 - Define measurable acceptance criteria.
 - Define the testing strategy.
