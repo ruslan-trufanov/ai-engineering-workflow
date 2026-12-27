@@ -26,8 +26,9 @@ mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 # Writing roles omit `tools` so all available tools are enabled.
 write_copilot_agent() {
   local name="$1"
-  local description="$2"
-  local tools_csv="${3:-}"
+  local description
+  description="$(agent_description "$SOURCE_DIR" "$name")"
+  local tools_csv="${2:-}"
   local body="$SOURCE_DIR/agents/${name}.md"
   local dest="$AGENTS_DIR/${name}.agent.md"
 
@@ -50,27 +51,22 @@ printf 'Installing GitHub Copilot adapter into %s\n' "$TARGET_DIR"
 # Document this as partial native restriction + instruction-based limits.
 write_copilot_agent \
   "planner" \
-  "Read-only senior architect. Use to plan projects, decompose larger requests, or produce atomic task plans and acceptance criteria before coding." \
   '"read", "search", "execute"'
 
 write_copilot_agent \
   "developer" \
-  "Senior implementer for production code. Use only after an approved plan to implement in an isolated branch/worktree and report verification results." \
   ""
 
 write_copilot_agent \
   "test-engineer" \
-  "Senior test engineer. Use for approved test-only work or after implementation; write tests against acceptance criteria without changing production code." \
   ""
 
 write_copilot_agent \
   "code-reviewer" \
-  "Independent read-only code reviewer. Inspect an explicit actual diff against requirements and approved scope where available; report severity-ranked findings." \
   '"read", "search", "execute"'
 
 write_copilot_agent \
   "test-reviewer" \
-  "Independent read-only test quality reviewer. Use after testing to assess whether tests meaningfully cover requirements and would catch a broken implementation." \
   '"read", "search", "execute"'
 
 install_shared_skills "$SOURCE_DIR" "$SKILLS_DIR" copilot
