@@ -44,7 +44,6 @@ The native host/root agent orchestrates native subagents. Skills are independent
 | `verify-task` | Explicit task/diff and verification scope | Objective project-defined quality gate evidence |
 | `deliver-task` | Explicit task/plan and project workflow rules | End-to-end delivery report, stops before commit/push/PR |
 | `work-status` | Project or task | Read-only status and next step |
-| `ship-task` | Existing planned-workflow input | Backward-compatible planned entrypoint |
 
 A missing target or ambiguous active task requires confirmation; a writing skill requires an authorized execution-ready task and review-sized scope, not necessarily a formal plan. Use project-specific review-size guidance; file count is not a complexity metric. Large requests require design/decomposition before implementation; each delivery includes a clear next increment. The orchestrator keeps the authorized work item and evidence in the target project's existing plan system or agreed Markdown files (e.g. `.engineering/work/<id>.md`). These are checkpoint artifacts, not a new task-tracking runtime or authorization.
 
@@ -54,7 +53,7 @@ A missing target or ambiguous active task requires confirmation; a writing skill
 - **Planned:** Use `design-work` for unresolved design or risks, broader work, or when you want architectural options. Approve the resulting task/plan before mutation. An exact previously approved plan can be reused.
 - **Unsure?** Invoke `implement-task`. If the readiness gate fails because design is needed, it returns DESIGN_REQUIRED with reasons and recommends `design-work`; it does not silently start Architect. Missing input instead prompts for clarification. In end-to-end `deliver-task`, planning when required is part of the requested workflow, but approval remains mandatory.
 
-Role selection is project-defined. The core has no named delivery profiles or mandatory fixed agent sequence. A project may configure stages and roles in AGENTS.md. Without such rules, the orchestrator selects the necessary work from the explicit scope and role boundaries, and asks when unclear. Independent review and objective verification remain necessary for delivery. A bug fix includes diagnosis/reproduction and regression verification. Unknown material risks require design. `ship-task` retains the explicit planned route.
+Role selection is project-defined. The core has no named delivery profiles or mandatory fixed agent sequence. A project may configure stages and roles in AGENTS.md. Without such rules, the orchestrator selects the necessary work from the explicit scope and role boundaries, and asks when unclear. Independent review and objective verification remain necessary for delivery. A bug fix includes diagnosis/reproduction and regression verification. Unknown material risks require design.
 
 Examples: an explicit request to remove an unused function after checking references, or migrate a test to an existing pattern while preserving coverage, may be Direct. A flaky test with unknown cause or a new subsystem needs investigation/design. A tracker ticket alone is not user authorization; the user must request execution.
 

@@ -3,7 +3,7 @@ set -euo pipefail
 SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEMP="$(mktemp -d)"
 trap 'rm -rf "$TEMP"' EXIT
-SKILLS=(ship-task design-work implement-task test-task review-task verify-task deliver-task start-project work-status)
+SKILLS=(design-work implement-task test-task review-task verify-task deliver-task start-project work-status)
 ROLES=(architect developer test-writer code-reviewer test-reviewer)
 for script in "$SOURCE/install.sh" "$SOURCE/adapters/lib.sh" "$SOURCE"/adapters/*/install.sh; do
   bash -n "$script"
