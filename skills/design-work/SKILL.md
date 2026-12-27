@@ -7,8 +7,8 @@ Read [workflow contract](references/workflow-contract.md).
 ## Input
 Explicit user request, work item ID or plan path. Resolve ambiguity before acting. Read target project context and actual Git state.
 ## Preconditions
-Native Planner is available, original request and target identified. For bugs reproduce or inspect existing evidence; do not run destructive/live tests.
+Native Architect is available, original request and target identified. For bugs reproduce or inspect existing evidence; do not run destructive/live tests.
 ## Steps
-Delegate to Planner in read-only context. Ask for scope classification, appropriate architectural/solution options and tradeoffs, minimal delivery strategy and applicable role responsibilities, dependencies, criteria, affected paths, risks, unknowns and checks. If larger than an atomic outcome, return ordered child tasks with measurable criteria and dependency order; do not write code. Use estimates as ranges with assumptions; suggest discovery spikes for major unknowns.
+Delegate to Architect in read-only context. Ask for scope classification, appropriate architectural/solution options and tradeoffs, minimal delivery strategy and applicable role responsibilities, dependencies, criteria, affected paths, risks, unknowns and checks. If larger than an atomic outcome, return ordered child tasks with measurable criteria and dependency order; do not write code. Use estimates as ranges with assumptions; suggest discovery spikes for major unknowns.
 ## Output
 Proposed plan/roadmap, applicable role/stage mapping, acceptance criteria, out-of-scope work, baseline/checks and review-sized increments. Present to user for approval; only root may save approved work item artifacts. Stop; separate implementation is explicitly requested. No branch/worktree before plan approval.

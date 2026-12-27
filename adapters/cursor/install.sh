@@ -41,7 +41,7 @@ write_cursor_agent() {
 printf 'Installing Cursor adapter into %s\n' "$TARGET_DIR"
 
 write_cursor_agent \
-  "planner" \
+  "architect" \
   "true"
 
 write_cursor_agent \
@@ -49,7 +49,7 @@ write_cursor_agent \
   "false"
 
 write_cursor_agent \
-  "test-engineer" \
+  "test-writer" \
   "false"
 
 write_cursor_agent \

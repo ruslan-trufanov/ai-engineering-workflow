@@ -50,7 +50,7 @@ printf 'Installing GitHub Copilot adapter into %s\n' "$TARGET_DIR"
 # execute can still mutate via shell; agent instructions forbid writes.
 # Document this as partial native restriction + instruction-based limits.
 write_copilot_agent \
-  "planner" \
+  "architect" \
   '"read", "search", "execute"'
 
 write_copilot_agent \
@@ -58,7 +58,7 @@ write_copilot_agent \
   ""
 
 write_copilot_agent \
-  "test-engineer" \
+  "test-writer" \
   ""
 
 write_copilot_agent \

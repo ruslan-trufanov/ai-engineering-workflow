@@ -71,7 +71,7 @@ agent_description() {
 require_shared_agents() {
   local source_dir="$1"
   local agent
-  for agent in planner developer test-engineer code-reviewer test-reviewer; do
+  for agent in architect developer test-writer code-reviewer test-reviewer; do
     if [[ ! -f "$source_dir/agents/${agent}.md" ]] || ! agent_description "$source_dir" "$agent" >/dev/null; then
       printf 'Missing shared agent definition: %s\n' "$source_dir/agents/${agent}.md" >&2
       return 1

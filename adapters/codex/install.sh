@@ -17,7 +17,7 @@ SKILLS_DIR="$TARGET_DIR/.agents/skills"
 mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 
 # Codex custom agent files cannot set sandbox_mode / approval_policy.
-# Read-only behavior for planner and reviewers is instruction-based only.
+# Read-only behavior for architect and reviewers is instruction-based only.
 # Omit model fields so agents inherit the parent session model.
 write_codex_agent() {
   local name="$1"
@@ -48,13 +48,13 @@ write_codex_agent() {
 printf 'Installing Codex adapter into %s\n' "$TARGET_DIR"
 
 write_codex_agent \
-  "planner"
+  "architect"
 
 write_codex_agent \
   "developer"
 
 write_codex_agent \
-  "test-engineer"
+  "test-writer"
 
 write_codex_agent \
   "code-reviewer"
