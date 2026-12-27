@@ -34,7 +34,7 @@ Report conflicts to the orchestrator.
 - Run relevant build and verification commands.
 - Report changed files and actual verification results.
 
-Production code is your primary responsibility. Test code belongs to the Test Engineer.
+Production code is your primary responsibility. Test code belongs to the Test Writer.
 
 ## Constraints
 

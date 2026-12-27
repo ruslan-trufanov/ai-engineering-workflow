@@ -19,6 +19,7 @@ AGENTS_DIR="$TARGET_DIR/.github/agents"
 SKILLS_DIR="$TARGET_DIR/.github/skills"
 
 mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
+warn_legacy_agent_names "$AGENTS_DIR" .agent.md
 
 # Tool-specific metadata. Bodies come only from shared agents/*.md.
 # Omit `model` so Copilot inherits the default/parent model.
@@ -50,7 +51,7 @@ printf 'Installing GitHub Copilot adapter into %s\n' "$TARGET_DIR"
 # execute can still mutate via shell; agent instructions forbid writes.
 # Document this as partial native restriction + instruction-based limits.
 write_copilot_agent \
-  "planner" \
+  "architect" \
   '"read", "search", "execute"'
 
 write_copilot_agent \
@@ -58,7 +59,7 @@ write_copilot_agent \
   ""
 
 write_copilot_agent \
-  "test-engineer" \
+  "test-writer" \
   ""
 
 write_copilot_agent \

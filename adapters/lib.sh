@@ -68,10 +68,21 @@ agent_description() {
   awk -F '\t' -v name="$name" '$1 == name && NF == 2 && length($2) > 0 { print $2; found++ } END { if (found != 1) exit 1 }' "$source_dir/agents/descriptions.tsv"
 }
 
+# Renaming a role must not silently remove user-customized agent files.
+warn_legacy_agent_names() {
+  local agents_dir="$1" suffix="$2" old path
+  for old in planner test-engineer; do
+    path="$agents_dir/$old$suffix"
+    if [[ -e "$path" || -L "$path" ]]; then
+      printf 'Legacy agent preserved: %s; migrate any custom settings to the renamed role, then retire the legacy file manually.\n' "$path" >&2
+    fi
+  done
+}
+
 require_shared_agents() {
   local source_dir="$1"
   local agent
-  for agent in planner developer test-engineer code-reviewer test-reviewer; do
+  for agent in architect developer test-writer code-reviewer test-reviewer; do
     if [[ ! -f "$source_dir/agents/${agent}.md" ]] || ! agent_description "$source_dir" "$agent" >/dev/null; then
       printf 'Missing shared agent definition: %s\n' "$source_dir/agents/${agent}.md" >&2
       return 1

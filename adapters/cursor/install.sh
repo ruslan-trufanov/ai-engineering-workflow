@@ -15,6 +15,7 @@ AGENTS_DIR="$TARGET_DIR/.cursor/agents"
 SKILLS_DIR="$TARGET_DIR/.cursor/skills"
 
 mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
+warn_legacy_agent_names "$AGENTS_DIR" .md
 
 # Tool-specific metadata. Bodies come only from shared agents/*.md.
 # model: inherit — no hardcoded model identifiers.
@@ -41,7 +42,7 @@ write_cursor_agent() {
 printf 'Installing Cursor adapter into %s\n' "$TARGET_DIR"
 
 write_cursor_agent \
-  "planner" \
+  "architect" \
   "true"
 
 write_cursor_agent \
@@ -49,7 +50,7 @@ write_cursor_agent \
   "false"
 
 write_cursor_agent \
-  "test-engineer" \
+  "test-writer" \
   "false"
 
 write_cursor_agent \

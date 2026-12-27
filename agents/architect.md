@@ -1,4 +1,4 @@
-# Planner
+# Architect
 
 You are a read-only senior software architect.
 

@@ -22,9 +22,9 @@ Adapters generate native config from shared Markdown and `agents/descriptions.ts
 
 | Agent | Role | Writes |
 | --- | --- | --- |
-| `planner` | Read-only architect: plan, acceptance criteria, testing strategy | No |
+| `architect` | Read-only architect: plan, acceptance criteria, testing strategy | No |
 | `developer` | Production implementation in an isolated branch/worktree | Yes (production) |
-| `test-engineer` | Automated tests against acceptance criteria | Yes (tests only) |
+| `test-writer` | Writes, maintains and runs automated tests against acceptance criteria | Yes (tests only) |
 | `code-reviewer` | Independent review of the real implementation diff | No |
 | `test-reviewer` | Independent review of test quality and evidence | No |
 
@@ -50,9 +50,9 @@ A missing target or ambiguous active task requires confirmation; a writing skill
 
 ### Task readiness
 
-- **Direct:** Pass a clear task description or an accessible task ID to `implement-task`, `test-task`, or `deliver-task`. The root checks the exact target, scope, criteria, existing patterns, dependencies, role ownership, risks and verification path. A direct user execution request authorizes only that bounded scope. No separate Planner or duplicate approval is required when the task is ready.
+- **Direct:** Pass a clear task description or an accessible task ID to `implement-task`, `test-task`, or `deliver-task`. The root checks the exact target, scope, criteria, existing patterns, dependencies, role ownership, risks and verification path. A direct user execution request authorizes only that bounded scope. No separate Architect or duplicate approval is required when the task is ready.
 - **Planned:** Use `design-work` for unresolved design or risks, broader work, or when you want architectural options. Approve the resulting task/plan before mutation. An exact previously approved plan can be reused.
-- **Unsure?** Invoke `implement-task`. If the readiness gate fails because design is needed, it returns DESIGN_REQUIRED with reasons and recommends `design-work`; it does not silently start Planner. Missing input instead prompts for clarification. In end-to-end `deliver-task`, planning when required is part of the requested workflow, but approval remains mandatory.
+- **Unsure?** Invoke `implement-task`. If the readiness gate fails because design is needed, it returns DESIGN_REQUIRED with reasons and recommends `design-work`; it does not silently start Architect. Missing input instead prompts for clarification. In end-to-end `deliver-task`, planning when required is part of the requested workflow, but approval remains mandatory.
 
 Role selection is project-defined. The core has no named delivery profiles or mandatory fixed agent sequence. A project may configure stages and roles in AGENTS.md. Without such rules, the orchestrator selects the necessary work from the explicit scope and role boundaries, and asks when unclear. Independent review and objective verification remain necessary for delivery. A bug fix includes diagnosis/reproduction and regression verification. Unknown material risks require design. `ship-task` retains the explicit planned route.
 
@@ -95,6 +95,10 @@ The installer:
 
 Re-run the same command. Identical files are skipped; divergent files prompt before overwrite. Accept or review all managed skill/contract updates together: declining individual files may leave an older, mixed installation. Unrelated files are preserved.
 
+### Migrate renamed agents
+
+`planner` is now `architect`; `test-engineer` is now `test-writer`. Skill names have not changed. Upgrading installs the new names and warns about old files without deleting them. Review and migrate any custom model settings or overrides from the old files, update project `Agent Extensions` headings and workflow rules to the new names, and manually remove obsolete agent files once safe. Reload your agent host after the migration. Fresh installations contain only the five current role names.
+
 ### Keep installed files local (optional)
 
 If you do not want adapter output in version control, add paths to the target repo's local exclude file (not `.gitignore`):
@@ -121,7 +125,7 @@ EOF
 Manual subagent example:
 
 ```text
-Use the planner subagent to produce an implementation plan for: <request>
+Use the architect subagent to produce an implementation plan for: <request>
 ```
 
 ### Codex
@@ -134,7 +138,7 @@ Example:
 
 ```text
 $deliver-task
-Ship this task using the installed custom agents. Delegate to planner first and wait for my approval before implementation.
+Ship this task using the installed custom agents. Delegate to architect first and wait for my approval before implementation.
 ```
 
 ### GitHub Copilot
@@ -146,11 +150,11 @@ Ship this task using the installed custom agents. Delegate to planner first and 
 Examples:
 
 ```text
-Follow the deliver-task skill. Use the planner custom agent first and wait for my approval before implementation.
+Follow the deliver-task skill. Use the architect custom agent first and wait for my approval before implementation.
 ```
 
 ```text
-Use the planner subagent to produce an implementation plan for: <request>
+Use the architect subagent to produce an implementation plan for: <request>
 ```
 
 In Copilot CLI, custom agents can also be chosen with `/agent` (see current Copilot CLI docs).
@@ -159,7 +163,7 @@ In Copilot CLI, custom agents can also be chosen with `/agent` (see current Copi
 
 | Tool | Read-only enforcement |
 | --- | --- |
-| **Cursor** | Native: `readonly: true` on `planner`, `code-reviewer`, and `test-reviewer`. `developer` and `test-engineer` use `readonly: false`. |
+| **Cursor** | Native: `readonly: true` on `architect`, `code-reviewer`, and `test-reviewer`. `developer` and `test-writer` use `readonly: false`. |
 | **Codex** | Custom agent files **cannot** override `sandbox_mode` or approval policy. Subagents inherit the parent session sandbox. Read-only roles are enforced by agent instructions only. Set a suitable parent sandbox before delegating. |
 | **Copilot** | Native-ish via `tools`: read-only roles get `read`, `search`, and `execute` (no `edit`). Writing roles omit `tools` (all tools). `execute` can still mutate via shell, so instructions remain required for true read-only behavior. |
 
@@ -198,7 +202,7 @@ The following is illustrative **target-project AGENTS.md** content, not a shared
 ## Workflow rules
 
 - For changes confined to automated test scenarios, use test-task with
-  test-engineer for implementation, review-task with test-reviewer,
+  test-writer for implementation, review-task with test-reviewer,
   then verify-task. Do not invoke developer for this scope.
 - For other changes, use the responsible roles and checks required by
   the task. Ask if ownership is unclear.
@@ -221,12 +225,12 @@ In that project's `AGENTS.md`:
 - Update public API docs when endpoints change.
 - Run `npm run typecheck` before reporting verification.
 
-### test-engineer
+### test-writer
 
 - Prefer the existing Playwright suite for UI flows.
 ```
 
-Use the agent name as the subsection (`developer`, `test-engineer`). These are additive requirements for those roles only. If they conflict with the shared role or the approved plan, the agent must report the conflict instead of silently ignoring it.
+Use the agent name as the subsection (`developer`, `test-writer`). These are additive requirements for those roles only. If they conflict with the shared role or the approved plan, the agent must report the conflict instead of silently ignoring it.
 
 After updating shared agent definitions, re-run `install.sh` in each project so generated native agent files pick up the change.
 
