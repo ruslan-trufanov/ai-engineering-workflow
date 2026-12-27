@@ -38,6 +38,9 @@ for host in cursor codex copilot all; do
           grep -Fxq "description: \"$description\"" "$agent_file"
         fi
       done
+      for legacy in planner test-engineer; do
+        test ! -e "$target/$agents/$legacy$suffix"
+      done
       for skill in "${SKILLS[@]}"; do
         if [[ "$check" == codex ]]; then
           cmp "$SOURCE/skills/$skill/SKILL.md" "$target/$skills/$skill/SKILL.md"
@@ -69,6 +72,17 @@ printf 'custom user content\n' > "$file"
 grep -qx 'custom user content' "$file"
 grep -q 'keep existing:' "$TEMP/conflict.log"
 echo 'PASS divergent file preserved when overwrite declined'
+
+# Existing legacy files may contain user edits: warn, preserve, and install new names.
+for legacy in .cursor/agents/planner.md .cursor/agents/test-engineer.md .codex/agents/planner.toml .codex/agents/test-engineer.toml .github/agents/planner.agent.md .github/agents/test-engineer.agent.md; do
+  printf 'legacy custom settings\n' > "$TEMP/all/$legacy"
+done
+(cd "$TEMP/all" && bash "$SOURCE/install.sh" all </dev/null) > "$TEMP/migrate.log" 2>&1
+for legacy in .cursor/agents/planner.md .cursor/agents/test-engineer.md .codex/agents/planner.toml .codex/agents/test-engineer.toml .github/agents/planner.agent.md .github/agents/test-engineer.agent.md; do
+  grep -Fxq 'legacy custom settings' "$TEMP/all/$legacy"
+  grep -Fq "Legacy agent preserved: $TEMP/all/$legacy" "$TEMP/migrate.log"
+done
+echo 'PASS legacy role files preserved and migration warnings emitted'
 
 # Installer refuses to run outside a Git repository and in its own source.
 mkdir "$TEMP/not-git"

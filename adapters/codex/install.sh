@@ -15,6 +15,7 @@ AGENTS_DIR="$TARGET_DIR/.codex/agents"
 SKILLS_DIR="$TARGET_DIR/.agents/skills"
 
 mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
+warn_legacy_agent_names "$AGENTS_DIR" .toml
 
 # Codex custom agent files cannot set sandbox_mode / approval_policy.
 # Read-only behavior for architect and reviewers is instruction-based only.

@@ -95,6 +95,10 @@ The installer:
 
 Re-run the same command. Identical files are skipped; divergent files prompt before overwrite. Accept or review all managed skill/contract updates together: declining individual files may leave an older, mixed installation. Unrelated files are preserved.
 
+### Migrate renamed agents
+
+`planner` is now `architect`; `test-engineer` is now `test-writer`. Skill names have not changed. Upgrading installs the new names and warns about old files without deleting them. Review and migrate any custom model settings or overrides from the old files, update project `Agent Extensions` headings and workflow rules to the new names, and manually remove obsolete agent files once safe. Reload your agent host after the migration. Fresh installations contain only the five current role names.
+
 ### Keep installed files local (optional)
 
 If you do not want adapter output in version control, add paths to the target repo's local exclude file (not `.gitignore`):

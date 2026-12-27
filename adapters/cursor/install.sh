@@ -15,6 +15,7 @@ AGENTS_DIR="$TARGET_DIR/.cursor/agents"
 SKILLS_DIR="$TARGET_DIR/.cursor/skills"
 
 mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
+warn_legacy_agent_names "$AGENTS_DIR" .md
 
 # Tool-specific metadata. Bodies come only from shared agents/*.md.
 # model: inherit — no hardcoded model identifiers.

@@ -19,6 +19,7 @@ AGENTS_DIR="$TARGET_DIR/.github/agents"
 SKILLS_DIR="$TARGET_DIR/.github/skills"
 
 mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
+warn_legacy_agent_names "$AGENTS_DIR" .agent.md
 
 # Tool-specific metadata. Bodies come only from shared agents/*.md.
 # Omit `model` so Copilot inherits the default/parent model.
