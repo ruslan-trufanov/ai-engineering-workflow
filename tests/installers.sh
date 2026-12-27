@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TEMP="$(mktemp -d)"
+trap 'rm -rf "$TEMP"' EXIT
+SKILLS=(ship-task design-work implement-task test-task review-task verify-task deliver-task start-project work-status)
+ROLES=(planner developer test-engineer code-reviewer test-reviewer)
+for script in "$SOURCE/install.sh" "$SOURCE/adapters/lib.sh" "$SOURCE"/adapters/*/install.sh; do
+  bash -n "$script"
+done
+
+for host in cursor codex copilot all; do
+  target="$TEMP/$host"
+  mkdir "$target"
+  git -C "$target" init -q
+  printf 'user project instructions\n' > "$target/AGENTS.md"
+  printf 'user app\n' > "$target/app.txt"
+  printf 'user gitignore\n' > "$target/.gitignore"
+  git -C "$target" add AGENTS.md app.txt .gitignore
+  mkdir -p "$target/.cursor/skills/unrelated"
+  printf 'unrelated skill\n' > "$target/.cursor/skills/unrelated/SKILL.md"
+  (cd "$target" && bash "$SOURCE/install.sh" "$host") > "$TEMP/first-$host.log"
+  for check in cursor codex copilot; do
+    case "$check" in
+      cursor) agents=.cursor/agents; skills=.cursor/skills; suffix=.md ;;
+      codex) agents=.codex/agents; skills=.agents/skills; suffix=.toml ;;
+      copilot) agents=.github/agents; skills=.github/skills; suffix=.agent.md ;;
+    esac
+    if [[ "$host" == "$check" || "$host" == all ]]; then
+      for role in "${ROLES[@]}"; do test -s "$target/$agents/$role$suffix"; done
+      for skill in "${SKILLS[@]}"; do
+        if [[ "$check" == codex ]]; then
+          cmp "$SOURCE/skills/$skill/SKILL.md" "$target/$skills/$skill/SKILL.md"
+        else
+          grep -qx 'disable-model-invocation: true' "$target/$skills/$skill/SKILL.md"
+          sed '/^disable-model-invocation: true$/d' "$target/$skills/$skill/SKILL.md" > "$TEMP/normalized-skill"
+          cmp "$SOURCE/skills/$skill/SKILL.md" "$TEMP/normalized-skill"
+        fi
+        cmp "$SOURCE/skills/_shared/workflow-contract.md" "$target/$skills/$skill/references/workflow-contract.md"
+        if [[ "$check" == codex ]]; then
+          grep -q 'allow_implicit_invocation: false' "$target/$skills/$skill/agents/openai.yaml"
+        fi
+      done
+    else
+      test ! -d "$target/$agents"
+    fi
+  done
+  git -C "$target" diff --quiet -- AGENTS.md app.txt .gitignore
+  grep -qx 'unrelated skill' "$target/.cursor/skills/unrelated/SKILL.md"
+  (cd "$target" && bash "$SOURCE/install.sh" "$host") > "$TEMP/reinstall-$host.log"
+  ! grep -q ' wrote:' "$TEMP/reinstall-$host.log"
+  echo "PASS $host install, isolation, preservation and idempotence"
+done
+
+# Refused update preserves divergent user file and unrelated skill.
+file="$TEMP/all/.agents/skills/design-work/SKILL.md"
+printf 'custom user content\n' > "$file"
+(cd "$TEMP/all" && bash "$SOURCE/install.sh" codex </dev/null) > "$TEMP/conflict.log" 2>&1
+grep -qx 'custom user content' "$file"
+grep -q 'keep existing:' "$TEMP/conflict.log"
+echo 'PASS divergent file preserved when overwrite declined'
+
+# Installer refuses to run outside a Git repository and in its own source.
+mkdir "$TEMP/not-git"
+if (cd "$TEMP/not-git" && bash "$SOURCE/install.sh" all) >/dev/null 2>&1; then exit 1; fi
+if (cd "$SOURCE" && bash "$SOURCE/install.sh" all) >/dev/null 2>&1; then exit 1; fi
+echo 'PASS invalid target rejected'

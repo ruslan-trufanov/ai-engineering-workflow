@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generate Cursor-native agents and install the shared ship-task skill.
+# Generate Cursor-native agents and install shared engineering skills.
 # Usage: install.sh <source_dir> <target_dir>
 set -euo pipefail
 
@@ -12,9 +12,9 @@ source "$SOURCE_DIR/adapters/lib.sh"
 require_shared_agents "$SOURCE_DIR"
 
 AGENTS_DIR="$TARGET_DIR/.cursor/agents"
-SKILL_DIR="$TARGET_DIR/.cursor/skills/ship-task"
+SKILLS_DIR="$TARGET_DIR/.cursor/skills"
 
-mkdir -p "$AGENTS_DIR" "$SKILL_DIR"
+mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 
 # Tool-specific metadata. Bodies come only from shared agents/*.md.
 # model: inherit — no hardcoded model identifiers.
@@ -41,7 +41,7 @@ printf 'Installing Cursor adapter into %s\n' "$TARGET_DIR"
 
 write_cursor_agent \
   "planner" \
-  "Read-only senior architect. Use to understand a request, inspect code, and produce a minimal implementation plan with acceptance criteria before any coding." \
+  "Read-only senior architect. Use to plan projects, decompose larger requests, or produce atomic task plans and acceptance criteria before coding." \
   "true"
 
 write_cursor_agent \
@@ -51,12 +51,12 @@ write_cursor_agent \
 
 write_cursor_agent \
   "test-engineer" \
-  "Senior test engineer. Use after implementation to design and write automated tests against acceptance criteria in the same worktree without changing production code." \
+  "Senior test engineer. Use for approved test-only work or after implementation; write tests against acceptance criteria without changing production code." \
   "false"
 
 write_cursor_agent \
   "code-reviewer" \
-  "Independent read-only code reviewer. Use after implementation and testing to inspect the real diff against the approved plan and report severity-ranked findings." \
+  "Independent read-only code reviewer. Inspect an explicit actual diff against requirements and approved scope where available; report severity-ranked findings." \
   "true"
 
 write_cursor_agent \
@@ -64,8 +64,8 @@ write_cursor_agent \
   "Independent read-only test quality reviewer. Use after testing to assess whether tests meaningfully cover requirements and would catch a broken implementation." \
   "true"
 
-install_file "$SKILL_DIR/SKILL.md" "$SOURCE_DIR/skills/ship-task/SKILL.md"
+install_shared_skills "$SOURCE_DIR" "$SKILLS_DIR" cursor
 
 printf 'Cursor adapter done.\n'
 printf 'Agents: %s\n' "$AGENTS_DIR"
-printf 'Skill:  %s\n' "$SKILL_DIR"
+printf 'Skills: %s\n' "$SKILLS_DIR"

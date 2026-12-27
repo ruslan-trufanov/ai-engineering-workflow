@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generate Codex-native agents and install the shared ship-task skill.
+# Generate Codex-native agents and install shared engineering skills.
 # Usage: install.sh <source_dir> <target_dir>
 set -euo pipefail
 
@@ -12,10 +12,9 @@ source "$SOURCE_DIR/adapters/lib.sh"
 require_shared_agents "$SOURCE_DIR"
 
 AGENTS_DIR="$TARGET_DIR/.codex/agents"
-SKILL_DIR="$TARGET_DIR/.agents/skills/ship-task"
-OPENAI_META_DIR="$SKILL_DIR/agents"
+SKILLS_DIR="$TARGET_DIR/.agents/skills"
 
-mkdir -p "$AGENTS_DIR" "$SKILL_DIR" "$OPENAI_META_DIR"
+mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 
 # Codex custom agent files cannot set sandbox_mode / approval_policy.
 # Read-only behavior for planner and reviewers is instruction-based only.
@@ -49,7 +48,7 @@ printf 'Installing Codex adapter into %s\n' "$TARGET_DIR"
 
 write_codex_agent \
   "planner" \
-  "Read-only senior architect. Use to understand a request, inspect code, and produce a minimal implementation plan with acceptance criteria before any coding."
+  "Read-only senior architect. Use to plan projects, decompose larger requests, or produce atomic task plans and acceptance criteria before coding."
 
 write_codex_agent \
   "developer" \
@@ -57,30 +56,19 @@ write_codex_agent \
 
 write_codex_agent \
   "test-engineer" \
-  "Senior test engineer. Use after implementation to design and write automated tests against acceptance criteria in the same worktree without changing production code."
+  "Senior test engineer. Use for approved test-only work or after implementation; write tests against acceptance criteria without changing production code."
 
 write_codex_agent \
   "code-reviewer" \
-  "Independent read-only code reviewer. Use after implementation and testing to inspect the real diff against the approved plan and report severity-ranked findings."
+  "Independent read-only code reviewer. Inspect an explicit actual diff against requirements and approved scope where available; report severity-ranked findings."
 
 write_codex_agent \
   "test-reviewer" \
   "Independent read-only test quality reviewer. Use after testing to assess whether tests meaningfully cover requirements and would catch a broken implementation."
 
-install_file "$SKILL_DIR/SKILL.md" "$SOURCE_DIR/skills/ship-task/SKILL.md"
-
-# Codex-specific skill UI / invocation policy (documented optional metadata).
-install_file "$OPENAI_META_DIR/openai.yaml" <<'EOF'
-interface:
-  display_name: "Ship Task"
-  short_description: "Gated plan → implement → test → review workflow with approval checkpoints."
-  default_prompt: "Run ship-task for this request."
-
-policy:
-  allow_implicit_invocation: false
-EOF
+install_shared_skills "$SOURCE_DIR" "$SKILLS_DIR" codex
 
 printf 'Codex adapter done.\n'
 printf 'Agents: %s\n' "$AGENTS_DIR"
-printf 'Skill:  %s\n' "$SKILL_DIR"
+printf 'Skills: %s\n' "$SKILLS_DIR"
 printf 'Note: Codex subagents inherit the parent sandbox; read-only roles rely on agent instructions.\n'

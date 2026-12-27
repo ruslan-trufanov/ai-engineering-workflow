@@ -1,6 +1,6 @@
 # ai-engineering-workflow
 
-Single source of truth for reusable AI engineering agents and a gated `ship-task` workflow, with thin native adapters for **Cursor**, **OpenAI Codex**, and **GitHub Copilot**.
+Single source of truth for reusable AI engineering agents and composable, gated engineering skills, with thin native adapters for **Cursor**, **OpenAI Codex**, and **GitHub Copilot**.
 
 Shared role definitions and workflow instructions stay tool-independent. Project-specific rules stay in each target repository's `AGENTS.md` and docs.
 
@@ -8,14 +8,15 @@ Shared role definitions and workflow instructions stay tool-independent. Project
 
 ```text
 agents/            Universal role definitions (plain Markdown)
-skills/ship-task/  Shared workflow (Agent Skills format)
+skills/            Shared skills (Agent Skills format)
+skills/_shared/    Canonical workflow contract
 adapters/cursor/   Cursor frontmatter + install paths
 adapters/codex/    Codex TOML agents + install paths
 adapters/copilot/  GitHub Copilot agent profiles + install paths
 install.sh         Install selected adapter(s) into a target Git repo
 ```
 
-Adapters generate native config from the shared Markdown. They do not keep separate copies of agent or workflow logic.
+Adapters generate native config from shared Markdown and add explicit invocation metadata (Cursor/Copilot frontmatter, Codex openai.yaml). They do not keep separate copies of agent or workflow logic.
 
 ## Agents
 
@@ -29,28 +30,32 @@ Adapters generate native config from the shared Markdown. They do not keep separ
 
 All agents must respect project instructions, stay in scope, report blockers honestly, and never fabricate results.
 
-## ship-task workflow
+## Skills and workflow
 
-The root agent is the orchestrator. It delegates to the five agents, waits for your approval after planning, and stops before commit/push/PR.
+The native host/root agent orchestrates native subagents. Skills are independently invocable instructions with explicit input, preconditions and output contracts; they are not executable function calls. All use the [canonical shared contract](skills/_shared/workflow-contract.md).
 
-```mermaid
-flowchart TD
-  start[User request] --> prep[Read AGENTS.md and Git state]
-  prep --> plan[Planner]
-  plan --> approve{User approves plan?}
-  approve -->|changes requested| plan
-  approve -->|approved| worktree[Create branch and worktree]
-  worktree --> dev[Developer]
-  dev --> test[Test Engineer]
-  test --> reviews[Code Reviewer and Test Reviewer]
-  reviews --> findings{Blocking findings?}
-  findings -->|yes and under limit| correct[Developer / Test Engineer fixes]
-  correct --> reviews
-  findings -->|no or limit reached| report[Final report]
-  report --> stop[Stop for user review]
-```
+| Skill | Input | Result |
+| --- | --- | --- |
+| `start-project` | Project root/name and product brief | Architecture, risk register, roadmap and small proposed tasks; no app implementation |
+| `design-work` | Request, task ID or plan | Plan or decomposition with acceptance criteria and risks; human approval |
+| `implement-task` | Approved atomic task | Production diff in approved isolated worktree |
+| `test-task` | Approved task/test-only plan | Independent tests and actual execution evidence |
+| `review-task` | Task, diff, branch or PR | Independent review findings |
+| `verify-task` | Explicit task/diff and verification scope | Objective project-defined quality gate evidence |
+| `deliver-task` | Explicit task/plan and approved profile | End-to-end delivery report, stops before commit/push/PR |
+| `work-status` | Project or task | Read-only status and next step |
+| `ship-task` | Existing full-workflow input | Backward-compatible full-profile entrypoint |
 
-Phases: Planning → approval gate → Implementation → Testing → Independent review → Corrections (max two rounds) → Final report (`READY FOR USER REVIEW` | `CHANGES REQUIRED` | `BLOCKED`).
+A missing target or ambiguous active task requires confirmation; a writing skill must have an explicitly approved plan and a review-sized scope. Four or five changed files is a preference, not a cap. Large requests are decomposed before implementation; each delivery includes a clear next increment. The orchestrator keeps the approved work item and evidence in the target project's existing plan system or agreed Markdown files (e.g. `.engineering/work/<id>.md`). These are checkpoint artifacts, not a new task-tracking runtime or authorization.
+
+Profiles:
+- **Full:** Planner → approval → Developer → Test Engineer → independent Code Reviewer and Test Reviewer → verification.
+- **Test-only:** Planner → approval → Test Engineer → Test Reviewer → verification (Code Reviewer if approved helper scope needs it). Production changes require a separate decision.
+- A bug fix includes diagnosis/reproduction and regression verification. A valid approved plan can be reused after checking its scope, target and approval.
+
+Both delivery profiles preserve the isolated worktree, two-correction-round limit, actual final diff verification, required quality gates and final human approval. Standalone review/verify do not mutate source. Required unavailable checks or agents are blockers, not simulated successes.
+
+Example in Codex: `$start-project Wardlet` (provide brief), then `$deliver-task WDL-001` with its approved plan. In Cursor choose `/deliver-task` and provide the desired task/profile. Copilot: ask to use the installed named skill.
 
 ## Install into a project
 
@@ -83,7 +88,7 @@ The installer:
 
 ### Update an existing install
 
-Re-run the same command. Identical files are skipped; divergent files prompt before overwrite.
+Re-run the same command. Identical files are skipped; divergent files prompt before overwrite. Accept or review all managed skill/contract updates together: declining individual files may leave an older, mixed installation. Unrelated files are preserved.
 
 ### Keep installed files local (optional)
 
@@ -92,20 +97,20 @@ If you do not want adapter output in version control, add paths to the target re
 ```bash
 cat >> .git/info/exclude <<'EOF'
 .cursor/agents/
-.cursor/skills/ship-task/
+.cursor/skills/
 .codex/agents/
-.agents/skills/ship-task/
+.agents/skills/
 .github/agents/
-.github/skills/ship-task/
+.github/skills/
 EOF
 ```
 
-## Invoke ship-task
+## Invoke skills
 
 ### Cursor
 
 1. Install the Cursor adapter into the project.
-2. In Agent chat, run `/ship-task` (or type `/` and select `ship-task`).
+2. In Agent chat, run `/deliver-task` (or type `/` and select `deliver-task`).
 3. Provide the task. The orchestrator should delegate to the installed subagents.
 
 Manual subagent example:
@@ -117,26 +122,26 @@ Use the planner subagent to produce an implementation plan for: <request>
 ### Codex
 
 1. Install the Codex adapter into the project.
-2. In Codex CLI or IDE, invoke the skill with `$ship-task` (or `/skills` and select it).
+2. In Codex CLI or IDE, invoke the skill with `$deliver-task` (or `/skills` and select it).
 3. Provide the task. Ask Codex to spawn the named custom agents (`planner`, `developer`, `test-engineer`, `code-reviewer`, `test-reviewer`).
 
 Example:
 
 ```text
-$ship-task
+$deliver-task
 Ship this task using the installed custom agents. Delegate to planner first and wait for my approval before implementation.
 ```
 
 ### GitHub Copilot
 
 1. Install the Copilot adapter into the project (and commit/merge the generated `.github/` files if you use Copilot cloud agent).
-2. Start from the skill or ask Copilot to follow `ship-task`.
+2. Start from the skill or ask Copilot to follow `deliver-task`.
 3. Select or name the custom agents as needed.
 
 Examples:
 
 ```text
-Follow the ship-task skill. Use the planner custom agent first and wait for my approval before implementation.
+Follow the deliver-task skill. Use the planner custom agent first and wait for my approval before implementation.
 ```
 
 ```text
@@ -175,12 +180,12 @@ Prefer editing shared `agents/*.md` and re-running the installer when you want p
 
 | Layer | Owns |
 | --- | --- |
-| This repository | Universal roles + `ship-task` orchestration |
+| This repository | Universal roles + composable skills + shared contract |
 | Target `AGENTS.md` / project docs | App architecture, commands, conventions, constraints, role extensions |
 
-All agents read and respect project instructions. **Project-Specific Extensions** (role extras under Agent Extensions) are wired only into the writing agents: `developer` and `test-engineer`. Do not put application-specific logic in this repository.
+All agents read and respect project instructions. **Project-Specific Extensions** (role extras under Agent Extensions) are supported by all five roles, within their existing write permissions. Do not put application-specific logic in this repository.
 
-### Extend a writing role in one project only
+### Extend a role in one project only
 
 In that project's `AGENTS.md`:
 
@@ -204,7 +209,7 @@ After updating shared agent definitions, re-run `install.sh` in each project so 
 
 ## Add another adapter
 
-1. Create `adapters/<tool>/install.sh` that reads `agents/*.md` and `skills/ship-task/SKILL.md`.
+1. Create `adapters/<tool>/install.sh` that reads `agents/*.md` and calls `install_shared_skills` from the common adapter library.
 2. Emit only that tool's documented native format and install paths.
 3. Wire the tool name in the root `install.sh` command list.
 4. Document invocation syntax and permission limitations in this README.
@@ -212,14 +217,14 @@ After updating shared agent definitions, re-run `install.sh` in each project so 
 
 ## Known differences and limitations
 
-- **Delegation:** Cursor, Codex, and Copilot support native subagent/custom-agent delegation in documented environments. If delegation is unavailable, `ship-task` must stop rather than simulate it.
+- **Delegation:** Cursor, Codex, and Copilot support native subagent/custom-agent delegation in documented environments. If required delegation is unavailable, the selected skill must stop rather than simulate it.
 - **Cursor permissions:** `readonly` is a real runtime restriction for file edits and state-changing shell commands.
 - **Codex permissions:** Per-agent sandbox overrides are not supported; use parent session permissions plus instructions.
 - **Copilot permissions:** Omitting `edit` from `tools` blocks file edits; `execute` remains for inspection and can still change state via shell.
-- **Skill paths:** Cursor → `.cursor/skills/ship-task`. Codex → `.agents/skills/ship-task` (plus optional `agents/openai.yaml`). Copilot → `.github/skills/ship-task`.
+- **Skill paths:** Cursor → `.cursor/skills/<name>`. Codex → `.agents/skills/<name>` (plus optional `agents/openai.yaml`). Copilot → `.github/skills/<name>`.
 - **Agent formats:** Cursor Markdown + YAML; Codex TOML `developer_instructions`; Copilot `.agent.md` profiles under `.github/agents/`.
 - **No runtime claimed here:** This repo ships files and an installer only. Client runtime behavior depends on your installed versions.
 
 ## Verification note
 
-Installer behavior can be checked with temporary Git repositories. Runtime subagent/skill behavior inside Cursor, Codex, or Copilot is not verified by this repository's files alone.
+Run `bash tests/installers.sh` to check installation, reinstallation and preservation against disposable Git repositories. Runtime subagent/skill behavior inside Cursor, Codex, or Copilot is not verified by this repository's files alone.

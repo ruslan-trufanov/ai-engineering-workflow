@@ -30,7 +30,7 @@ Report conflicts to the orchestrator.
 - Implement only the explicitly approved plan.
 - Work in an isolated Git branch and worktree provided by the orchestrator.
 - Preserve existing user changes outside the worktree.
-- Keep changes minimal and focused.
+- Keep changes minimal and focused. Reconcile actual affected files with approved scope; report why an approved exception to review size is needed and stop on unexpected scope expansion.
 - Run relevant build and verification commands.
 - Report changed files and actual verification results.
 
