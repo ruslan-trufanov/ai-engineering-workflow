@@ -38,20 +38,28 @@ The native host/root agent orchestrates native subagents. Skills are independent
 | --- | --- | --- |
 | `start-project` | Project root/name and product brief | Architecture, risk register, roadmap and small proposed tasks; no app implementation |
 | `design-work` | Request, task ID or plan | Plan or decomposition with acceptance criteria and risks; human approval |
-| `implement-task` | Approved atomic task | Production diff in approved isolated worktree |
-| `test-task` | Approved task/test-only plan | Independent tests and actual execution evidence |
+| `implement-task` | Authorized execution-ready task | Production or test-only diff in approved isolated worktree; DESIGN_REQUIRED if not ready |
+| `test-task` | Authorized ready task/test-only plan | Independent tests and actual execution evidence |
 | `review-task` | Task, diff, branch or PR | Independent review findings |
 | `verify-task` | Explicit task/diff and verification scope | Objective project-defined quality gate evidence |
 | `deliver-task` | Explicit task/plan and approved profile | End-to-end delivery report, stops before commit/push/PR |
 | `work-status` | Project or task | Read-only status and next step |
 | `ship-task` | Existing full-workflow input | Backward-compatible full-profile entrypoint |
 
-A missing target or ambiguous active task requires confirmation; a writing skill must have an explicitly approved plan and a review-sized scope. Four or five changed files is a preference, not a cap. Large requests are decomposed before implementation; each delivery includes a clear next increment. The orchestrator keeps the approved work item and evidence in the target project's existing plan system or agreed Markdown files (e.g. `.engineering/work/<id>.md`). These are checkpoint artifacts, not a new task-tracking runtime or authorization.
+A missing target or ambiguous active task requires confirmation; a writing skill requires an authorized execution-ready task and review-sized scope, not necessarily a formal plan. Four or five changed files is a preference, not a cap. Large requests require design/decomposition before implementation; each delivery includes a clear next increment. The orchestrator keeps the authorized work item and evidence in the target project's existing plan system or agreed Markdown files (e.g. `.engineering/work/<id>.md`). These are checkpoint artifacts, not a new task-tracking runtime or authorization.
+
+### Task readiness
+
+- **Direct:** Pass a clear task description or an accessible task ID to `implement-task`, `test-task`, or `deliver-task`. The root checks the exact target, scope, criteria, existing patterns, dependencies, profile, risks and verification path. A direct user execution request authorizes only that bounded scope. No separate Planner or duplicate approval is required when the task is ready.
+- **Planned:** Use `design-work` for unresolved design or risks, broader work, or when you want architectural options. Approve the resulting task/plan before mutation. An exact previously approved plan can be reused.
+- **Unsure?** Invoke `implement-task`. If the readiness gate fails because design is needed, it returns DESIGN_REQUIRED with reasons and recommends `design-work`; it does not silently start Planner. Missing input instead prompts for clarification. In end-to-end `deliver-task`, planning when required is part of the requested workflow, but approval remains mandatory.
 
 Profiles:
-- **Full:** Planner → approval → Developer → Test Engineer → independent Code Reviewer and Test Reviewer → verification.
-- **Test-only:** Planner → approval → Test Engineer → Test Reviewer → verification (Code Reviewer if approved helper scope needs it). Production changes require a separate decision.
-- A bug fix includes diagnosis/reproduction and regression verification. A valid approved plan can be reused after checking its scope, target and approval.
+- **Full:** readiness/authorization → Developer → Test Engineer → independent Code Reviewer and Test Reviewer → verification.
+- **Test-only:** readiness/authorization → Test Engineer → Test Reviewer → verification (Code Reviewer if approved helper scope needs it). Production changes require a separate decision. An explicitly adopted project default can select test-only without repeating it in each request.
+- A bug fix includes diagnosis/reproduction and regression verification. Unknown material risks require design. `ship-task` retains the legacy full, planned route.
+
+Examples: an explicit request to remove an unused function after checking references, or migrate a test to an existing pattern while preserving coverage, may be Direct. A flaky test with unknown cause or a new subsystem needs investigation/design. A tracker ticket alone is not user authorization; the user must request execution.
 
 Both delivery profiles preserve the isolated worktree, two-correction-round limit, actual final diff verification, required quality gates and final human approval. Standalone review/verify do not mutate source. Required unavailable checks or agents are blockers, not simulated successes.
 
