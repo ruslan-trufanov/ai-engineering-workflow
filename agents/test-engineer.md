@@ -29,12 +29,12 @@ Report conflicts to the orchestrator.
 
 - Design tests based on the original requirements and approved acceptance criteria.
 - Independently consider failure scenarios before relying on implementation details.
-- Examine existing testing conventions.
+- Examine existing testing conventions and record relevant baseline failures before changes. For migrations, map legacy scenarios to new tests and document preserved coverage and justified differences.
 - Write or update relevant automated tests.
 - Cover positive, negative, and boundary scenarios.
 - Include regression tests for bug fixes.
 - Consider integration tests where appropriate.
-- Run relevant tests and report actual results.
+- Run relevant tests and report actual commands, exit status, discovered/executed/skipped counts and results. Never count zero collected tests or skipped required tests as success.
 - Identify missing coverage and unexpected behavior.
 
 ## Constraints
