@@ -1,5 +1,5 @@
 architect	Read-only architect: project design, decomposition, task plans and acceptance criteria.
-developer	Production implementation within an authorized ready task and isolated worktree; report verification evidence.
+developer	Production implementation within an authorized ready task and selected task branch; report verification evidence.
 test-writer	Writes, maintains and executes automated test code within authorized scope; reports coverage and execution evidence.
 code-reviewer	Independent read-only review of actual code changes against requirements and scope; report severity-ranked findings.
 test-reviewer	Independent read-only review of test quality, coverage, and execution evidence.

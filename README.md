@@ -23,7 +23,7 @@ Adapters generate native config from shared Markdown and `agents/descriptions.ts
 | Agent | Role | Writes |
 | --- | --- | --- |
 | `architect` | Read-only architect: plan, acceptance criteria, testing strategy | No |
-| `developer` | Production implementation in an isolated branch/worktree | Yes (production) |
+| `developer` | Production implementation on the task branch | Yes (production) |
 | `test-writer` | Writes, maintains and runs automated tests against acceptance criteria | Yes (tests only) |
 | `code-reviewer` | Independent review of the real implementation diff | No |
 | `test-reviewer` | Independent review of test quality and evidence | No |
@@ -38,7 +38,7 @@ The native host/root agent orchestrates native subagents. Skills are independent
 | --- | --- | --- |
 | `start-project` | Project root/name and product brief | Architecture, risk register, roadmap and small proposed tasks; no app implementation |
 | `design-work` | Request, task ID or plan | Plan or decomposition with acceptance criteria and risks; human approval |
-| `implement-task` | Authorized execution-ready task | Scoped implementation by designated writing role in approved isolated worktree; DESIGN_REQUIRED if not ready |
+| `implement-task` | Authorized execution-ready task | Scoped implementation by designated writing role in the selected task workspace; DESIGN_REQUIRED if not ready |
 | `test-task` | Authorized ready task or approved plan | Independent tests and actual execution evidence |
 | `review-task` | Task, diff, branch or PR | Independent review findings |
 | `verify-task` | Explicit task/diff and verification scope | Objective project-defined quality gate evidence |
@@ -57,7 +57,13 @@ Role selection is project-defined. The core has no named delivery profiles or ma
 
 Examples: an explicit request to remove an unused function after checking references, or migrate a test to an existing pattern while preserving coverage, may be Direct. A flaky test with unknown cause or a new subsystem needs investigation/design. A tracker ticket alone is not user authorization; the user must request execution.
 
-Every delivery preserves the isolated worktree, a finite correction budget (default two rounds, configurable per project), actual final diff verification, required quality gates and final human approval. Standalone review/verify do not mutate source. Required unavailable checks or agents are blockers, not simulated successes.
+Every delivery preserves the same task branch and workspace, a finite correction budget (default two rounds, configurable per project), actual final diff verification, required quality gates and final human approval. Standalone review/verify do not mutate source. Required unavailable checks or agents are blockers, not simulated successes.
+
+### Workspace selection
+
+For a single task, the default is a dedicated Git branch in the current local checkout, so changes are immediately visible in your IDE. The orchestrator checks Git state and creates the branch only after task readiness and authorization. It reuses the matching task branch and workspace for implementation, tests, review and verification. Unrelated or ambiguous changes are a blocker, not a reason to automatically stash or switch to another workspace.
+
+Use a separate worktree for each parallel task, or when you explicitly request isolation. Multiple roles in one sequential delivery do not require multiple worktrees. In a host with Local/Worktree modes, select Local for the default behavior; the workflow cannot silently move an existing host-managed worktree to your local checkout. Commit, push and PR creation still require explicit approval.
 
 Example in Codex: `$start-project <project>` (provide brief), then `$deliver-task TASK-001` with its approved plan. In Cursor choose `/deliver-task` and provide the desired task. Copilot: ask to use the installed named skill.
 
