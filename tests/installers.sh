@@ -34,6 +34,7 @@ for host in cursor codex copilot all; do
         test -n "$description"
         if [[ "$check" == codex ]]; then
           grep -Fxq "description = \"$description\"" "$agent_file"
+          if grep -q 'fork_turns' "$agent_file"; then exit 1; fi
         else
           grep -Fxq "description: \"$description\"" "$agent_file"
         fi
@@ -49,7 +50,15 @@ for host in cursor codex copilot all; do
           sed '/^disable-model-invocation: true$/d' "$target/$skills/$skill/SKILL.md" > "$TEMP/normalized-skill"
           cmp "$SOURCE/skills/$skill/SKILL.md" "$TEMP/normalized-skill"
         fi
-        cmp "$SOURCE/skills/_shared/workflow-contract.md" "$target/$skills/$skill/references/workflow-contract.md"
+        if [[ "$check" == codex ]]; then
+          { cat "$SOURCE/skills/_shared/workflow-contract.md"; printf '\n'; cat "$SOURCE/adapters/codex/context-management.md"; } > "$TEMP/expected-codex-contract"
+          cmp "$TEMP/expected-codex-contract" "$target/$skills/$skill/references/workflow-contract.md"
+          grep -Fq 'fork_turns="none"' "$target/$skills/$skill/references/workflow-contract.md"
+          if grep -q 'fork_turns' "$target/$skills/$skill/agents/openai.yaml"; then exit 1; fi
+        else
+          cmp "$SOURCE/skills/_shared/workflow-contract.md" "$target/$skills/$skill/references/workflow-contract.md"
+          if grep -q 'fork_turns' "$target/$skills/$skill/references/workflow-contract.md"; then exit 1; fi
+        fi
         if [[ "$check" == codex ]]; then
           grep -q 'allow_implicit_invocation: false' "$target/$skills/$skill/agents/openai.yaml"
         fi

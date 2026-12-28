@@ -102,12 +102,17 @@ require_shared_agents() {
 }
 
 # Install each canonical skill, plus the shared reference generated from one
-# source. Native adapters differ only in install root and UI metadata.
+# source. Native adapters may append host-specific invocation guidance.
 install_shared_skills() {
   local source_dir="$1"
   local skills_dir="$2"
   local host="$3"
   local file name dest
+  local codex_appendix="$source_dir/adapters/codex/context-management.md"
+  if [[ "$host" == codex && ! -f "$codex_appendix" ]]; then
+    printf 'Missing Codex delegation adapter: %s\n' "$codex_appendix" >&2
+    return 1
+  fi
   for file in "$source_dir"/skills/*/SKILL.md; do
     [[ -f "$file" && ! -L "$file" ]] || return 1
     name="$(basename "$(dirname "$file")")"
@@ -122,7 +127,15 @@ install_shared_skills() {
       awk 'BEGIN { n=0 } /^---$/ { n++; if (n==2) print "disable-model-invocation: true" } { print }' "$file" |
         install_file "$dest/SKILL.md"
     fi
-    install_file "$dest/references/workflow-contract.md" "$source_dir/skills/_shared/workflow-contract.md"
+    if [[ "$host" == codex ]]; then
+      {
+        cat "$source_dir/skills/_shared/workflow-contract.md"
+        printf '\n'
+        cat "$codex_appendix"
+      } | install_file "$dest/references/workflow-contract.md"
+    else
+      install_file "$dest/references/workflow-contract.md" "$source_dir/skills/_shared/workflow-contract.md"
+    fi
     if [[ "$host" == codex ]]; then
       {
         printf 'interface:\n'
