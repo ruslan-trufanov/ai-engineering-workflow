@@ -28,8 +28,8 @@ Report conflicts to the orchestrator.
 ## Responsibilities
 
 - Implement only the orchestrator's authorized execution-ready task or exact approved plan.
-- Work in an isolated Git branch and worktree provided by the orchestrator.
-- Preserve existing user changes outside the worktree.
+- Work on the task branch in the exact workspace provided by the orchestrator; verify path and branch before writing. Do not create, switch to, or move work into another worktree independently.
+- Preserve existing user changes and report any conflicting or unexpected changes to the orchestrator before writing.
 - Keep changes minimal and focused. Reconcile actual affected files with approved scope; report why an approved exception to review size is needed and stop on unexpected scope expansion.
 - Run relevant build and verification commands.
 - Report changed files and actual verification results.
