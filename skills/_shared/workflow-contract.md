@@ -1,4 +1,4 @@
-# Shared engineering workflow contract (v6)
+# Shared engineering workflow contract (v7)
 
 This is the canonical contract for all engineering skills. The installer supplies a copy as a reference in each skill. These are instructions interpreted by the native host, not a runtime or a security boundary.
 
@@ -19,6 +19,15 @@ This is the canonical contract for all engineering skills. The installer supplie
 - Use the host's documented fresh-context delegation mechanism if exposed. Read any installed host-specific appendix. Do not silently fall back to full history; if isolation is unavailable or unverified, report the limitation and ask before delegating with inherited history. Required independent review must still use a fresh context; if that is unavailable, report BLOCKED rather than simulate a reviewer or certify the result.
 - Reuse the existing writing agent for scoped corrections to the same approved task when its context is still useful and bounded, passing only relevant findings and changed evidence. If stale, overgrown or unavailable, launch a new isolated agent with a concise handoff and current diff. Do not reuse a writing agent as its independent reviewer. Each new independent review starts fresh and inspects the actual relevant changes, not the writer's reasoning or previous verdict.
 - For separate tasks or long sessions, prefer a new conversation with the agreed work item as the handoff; revalidate its approved scope and actual repository state. Keep reports concise. Use observed launch/context mode and token evidence when exposed by the host; otherwise state what is unknown, without extra agent calls or invented cost estimates.
+
+## Documentation contract
+
+- Discover the target project's existing documentation, conventions and authoritative sources first. Prefer its layout and tracker; do not reorganize an existing repository, duplicate a source of truth, or require a fixed directory tree. For a new project, propose a short README and agent entry point, plus only documents justified by its requirements and risks. Agree paths and purpose with the user before writing.
+- Keep the agent entry point (e.g. AGENTS.md) a concise map of durable rules and links. Read relevant sections on demand; distinguish approved requirements, current implemented behavior, hypotheses, and planned changes. Do not copy complete specifications into every task prompt or agent file.
+- Separate durable project knowledge from task execution records. Product requirements, architecture, interaction/design, verification strategy, security/privacy, and roadmap/backlog may be separate files, sections, or existing authorized tracker records. One canonical source per concern; link rather than duplicate.
+- For significant module design, propose a durable specification only when future work needs the module's purpose, boundaries, interfaces/data flow, invariants, failure behavior or verification approach. A small, self-contained change needs no separate module document. Keep task-specific milestones, scope, progress and evidence in the work item defined below; record significant architectural decisions separately (ADR or existing equivalent: ID, status, context, alternatives, decision, consequences, supersession).
+- At readiness/design, identify documentation impact, proposed paths and responsibility within the approved scope. The read-only Architect proposes documents; the root may write or update explicitly authorized documentation artifacts. Other writing roles may update supporting documentation only within their authorized role scope. Reviewers remain read-only. No new design decision, broad reorganization, external tracker update, or scope expansion by implication.
+- Before end-to-end delivery review/verification, update affected durable docs and approved work item when applicable, or state why no documentation update is necessary. Compare changed docs to actual code and agreed requirements, validate affected references and existing documentation checks when applicable; report unverified or planned behavior honestly. Do not claim a generated report or stale PDF is authoritative by default.
 
 ## Workspace selection
 
