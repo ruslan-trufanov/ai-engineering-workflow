@@ -11,12 +11,12 @@ agents/            Universal role definitions and shared discovery descriptions
 skills/            Shared skills (Agent Skills format)
 skills/_shared/    Canonical workflow contract
 adapters/cursor/   Cursor frontmatter + install paths
-adapters/codex/    Codex TOML agents + install paths
+adapters/codex/    Codex TOML agents + invocation guidance + install paths
 adapters/copilot/  GitHub Copilot agent profiles + install paths
 install.sh         Install selected adapter(s) into a target Git repo
 ```
 
-Adapters generate native config from shared Markdown and `agents/descriptions.tsv` and add explicit invocation metadata (Cursor/Copilot frontmatter, Codex openai.yaml). They do not keep separate copies of agent or workflow logic. Only installation paths, native formats, permissions and invocation metadata belong to adapters.
+Adapters generate native config from shared Markdown and `agents/descriptions.tsv` and add explicit invocation metadata (Cursor/Copilot frontmatter, Codex openai.yaml). They do not keep separate copies of agent or workflow logic. Only installation paths, native formats, permissions and host-specific invocation guidance/metadata belong to adapters.
 
 ## Agents
 
@@ -58,6 +58,12 @@ Role selection is project-defined. The core has no named delivery profiles or ma
 Examples: an explicit request to remove an unused function after checking references, or migrate a test to an existing pattern while preserving coverage, may be Direct. A flaky test with unknown cause or a new subsystem needs investigation/design. A tracker ticket alone is not user authorization; the user must request execution.
 
 Every delivery preserves the same task branch and workspace, a finite correction budget (default two rounds, configurable per project), actual final diff verification, required quality gates and final human approval. Standalone review/verify do not mutate source. Required unavailable checks or agents are blockers, not simulated successes.
+
+### Context management
+
+New subagents start with fresh conversation context by default. The root passes a compact task handoff, exact scope and useful references instead of the whole chat. This is separate from worktree isolation: the agents still share the task workspace and branch. A clear Direct task does not need planning or prior chat history. Reuse a writing agent for corrections to the same task while its context remains useful; independent reviews start fresh. Start fresh conversations for distinct tasks with the saved handoff.
+
+The Codex installer appends its [native delegation guidance](adapters/codex/context-management.md) to each installed contract, using `fork_turns="none"` when the spawn tool exposes it. This is an instruction for the invoking agent, not an agent TOML configuration or enforced runtime feature. Other hosts receive only the provider-neutral contract. If a host cannot provide fresh context, the root reports that limitation rather than silently copying the full history. Required independent review remains mandatory.
 
 ### Workspace selection
 
