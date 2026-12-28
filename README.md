@@ -65,6 +65,30 @@ New subagents start with fresh conversation context by default. The root passes 
 
 The Codex installer appends its [native delegation guidance](adapters/codex/context-management.md) to each installed contract, using `fork_turns="none"` when the spawn tool exposes it. This is an instruction for the invoking agent, not an agent TOML configuration or enforced runtime feature. Other hosts receive only the provider-neutral contract. If a host cannot provide fresh context, the root reports that limitation rather than silently copying the full history. Required independent review remains mandatory.
 
+### Documentation contract
+
+The shared contract defines responsibilities and discovery, not a mandatory folder layout. `start-project` proposes a documentation map; `design-work` identifies documentation impact and distinguishes a durable module specification or decision from a task plan; `deliver-task` keeps affected documentation and evidence consistent with implementation. Respect existing repositories and trackers.
+
+An illustrative layout for a new product (not a scaffold or required files):
+
+```text
+README.md                   # overview, status and verified getting-started commands
+AGENTS.md                   # short project rules and links
+docs/
+  product.md                # goals, users, requirements, non-goals
+  architecture.md           # system boundaries, dependencies, data flows
+  design.md                 # interactions and UI, if applicable
+  testing.md                # risks, strategy, objective checks
+  roadmap.md                # outcomes and milestones
+  backlog.md                # task IDs, dependencies, acceptance criteria
+  adr/                      # significant decisions; one record per decision
+  modules/                  # durable specifications only when needed
+  security.md               # optional risk-specific guidance
+.engineering/work/<id>.md   # authorized task plan, progress, evidence
+```
+
+Adapt, combine, omit or rename these artifacts to suit the project. A test repository may need only its README, agent instructions, test conventions and existing tracker. A module specification can include purpose, public interfaces, dependencies, invariants, error handling and verification. An ADR records context, alternatives, decision, consequences and status. Keep long-lived specifications separate from task handoffs; no empty documents just to satisfy a convention. No installer changes are required: each skill receives the same canonical documentation contract.
+
 ### Workspace selection
 
 For a single task, the default is a dedicated Git branch in the current local checkout, so changes are immediately visible in your IDE. The orchestrator checks Git state and creates the branch only after task readiness and authorization. It reuses the matching task branch and workspace for implementation, tests, review and verification. Unrelated or ambiguous changes are a blocker, not a reason to automatically stash or switch to another workspace.
