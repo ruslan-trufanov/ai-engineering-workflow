@@ -14,6 +14,7 @@ TARGET_DIR="${2:?target_dir required}"
 source "$SOURCE_DIR/adapters/lib.sh"
 
 require_shared_agents "$SOURCE_DIR"
+validate_model_configs "$SOURCE_DIR" "$TARGET_DIR" copilot
 
 AGENTS_DIR="$TARGET_DIR/.github/agents"
 SKILLS_DIR="$TARGET_DIR/.github/skills"
@@ -22,7 +23,7 @@ mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 warn_legacy_agent_names "$AGENTS_DIR" .agent.md
 
 # Tool-specific metadata. Bodies come only from shared agents/*.md.
-# Omit `model` so Copilot inherits the default/parent model.
+# Omit model unless an adapter-local setting selects one.
 # Restrict tools for read-only roles: no `edit` (documented tool alias).
 # Writing roles omit `tools` so all available tools are enabled.
 write_copilot_agent() {
@@ -30,6 +31,8 @@ write_copilot_agent() {
   local description
   description="$(agent_description "$SOURCE_DIR" "$name")"
   local tools_csv="${2:-}"
+  local model effort
+  IFS=$'\t' read -r model effort < <(role_model_settings "$SOURCE_DIR" "$TARGET_DIR" copilot "$name")
   local body="$SOURCE_DIR/agents/${name}.md"
   local dest="$AGENTS_DIR/${name}.agent.md"
 
@@ -37,6 +40,9 @@ write_copilot_agent() {
     printf '%s\n' '---'
     printf 'name: %s\n' "$name"
     printf 'description: "%s"\n' "$description"
+    if [[ "$model" != inherit ]]; then
+      printf 'model: "%s"\n' "$model"
+    fi
     if [[ -n "$tools_csv" ]]; then
       printf 'tools: [%s]\n' "$tools_csv"
     fi

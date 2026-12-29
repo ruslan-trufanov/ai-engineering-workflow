@@ -10,6 +10,7 @@ TARGET_DIR="${2:?target_dir required}"
 source "$SOURCE_DIR/adapters/lib.sh"
 
 require_shared_agents "$SOURCE_DIR"
+validate_model_configs "$SOURCE_DIR" "$TARGET_DIR" cursor
 
 AGENTS_DIR="$TARGET_DIR/.cursor/agents"
 SKILLS_DIR="$TARGET_DIR/.cursor/skills"
@@ -18,13 +19,15 @@ mkdir -p "$AGENTS_DIR" "$SKILLS_DIR"
 warn_legacy_agent_names "$AGENTS_DIR" .md
 
 # Tool-specific metadata. Bodies come only from shared agents/*.md.
-# model: inherit — no hardcoded model identifiers.
+# Model settings are adapter-local and default to inherit.
 # readonly: native Cursor permission enforcement where supported.
 write_cursor_agent() {
   local name="$1"
   local description
   description="$(agent_description "$SOURCE_DIR" "$name")"
   local readonly="$2"
+  local model effort
+  IFS=$'\t' read -r model effort < <(role_model_settings "$SOURCE_DIR" "$TARGET_DIR" cursor "$name")
   local body="$SOURCE_DIR/agents/${name}.md"
   local dest="$AGENTS_DIR/${name}.md"
 
@@ -32,7 +35,11 @@ write_cursor_agent() {
     printf '%s\n' '---'
     printf 'name: %s\n' "$name"
     printf 'description: "%s"\n' "$description"
-    printf 'model: inherit\n'
+    if [[ "$model" == inherit ]]; then
+      printf 'model: inherit\n'
+    else
+      printf 'model: "%s"\n' "$model"
+    fi
     printf 'readonly: %s\n' "$readonly"
     printf '%s\n\n' '---'
     cat "$body"
