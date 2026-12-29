@@ -68,6 +68,57 @@ agent_description() {
   awk -F '\t' -v name="$name" '$1 == name && NF == 2 && length($2) > 0 { print $2; found++ } END { if (found != 1) exit 1 }' "$source_dir/agents/descriptions.tsv"
 }
 
+# Optional adapter-local model policy; data only, never source it as shell.
+# A project row replaces the entire matching source row. Missing rows inherit.
+validate_model_config() {
+  local host="$1" path="$2"
+  [[ -e "$path" || -L "$path" ]] || return 0
+  if [[ ! -f "$path" || ! -r "$path" ]]; then
+    printf 'Unreadable model configuration: %s\n' "$path" >&2
+    return 1
+  fi
+  LC_ALL=C awk -F '\t' -v host="$host" '
+    { sub(/\r$/, "") }
+    /^[[:space:]]*($|#)/ { next }
+    {
+      if ($1 !~ /^(architect|developer|test-writer|code-reviewer|test-reviewer)$/ ||
+          seen[$1]++ || NF < 2 || NF > 3 ||
+          $2 !~ /^[[:alnum:]][[:alnum:] ._:/()+-]*(\[[[:alnum:]_,=./-]*\])?$/ ||
+          (host != "cursor" && $2 ~ /\[/) ||
+          (NF == 3 && (host != "codex" ||
+              $3 !~ /^(none|minimal|low|medium|high|xhigh|max)$/))) {
+        printf "Invalid model configuration: %s:%d (role, model, optional Codex effort)\n", FILENAME, FNR > "/dev/stderr"
+        invalid = 1
+      }
+    }
+    END { if (invalid) exit 1 }
+  ' "$path"
+}
+
+validate_model_configs() {
+  local source_dir="$1" target_dir="$2" host="$3"
+  validate_model_config "$host" "$source_dir/adapters/$host/models.tsv" &&
+    validate_model_config "$host" "$target_dir/.engineering/models/$host.tsv"
+}
+
+# Emit model and optional effort as TSV. Default to inherit when omitted.
+role_model_settings() {
+  local source_dir="$1" target_dir="$2" host="$3" role="$4"
+  local path row
+  for path in "$target_dir/.engineering/models/$host.tsv" "$source_dir/adapters/$host/models.tsv"; do
+    [[ -f "$path" ]] || continue
+    row="$(awk -F '\t' -v role="$role" '
+      { sub(/\r$/, "") }
+      $1 == role { print $2 "\t" $3; exit }
+    ' "$path")"
+    if [[ -n "$row" ]]; then
+      printf '%s\n' "$row"
+      return
+    fi
+  done
+  printf 'inherit\t\n'
+}
+
 # Renaming a role must not silently remove user-customized agent files.
 warn_legacy_agent_names() {
   local agents_dir="$1" suffix="$2" old path
