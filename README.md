@@ -59,6 +59,12 @@ Examples: an explicit request to remove an unused function after checking refere
 
 Every delivery preserves the same task branch and workspace, a finite correction budget (default two rounds, configurable per project), actual final diff verification, required quality gates and final human approval. Standalone review/verify do not mutate source. Required unavailable checks or agents are blockers, not simulated successes.
 
+### Follow-up handling
+
+After a skill run, a follow-up is not automatically a new delivery. An explanation or translation of the chat response needs no engineering agents. A bounded correction to an active task reuses its approved scope and reruns only unfinished or affected stages and checks. New or materially changed work returns to readiness and design when needed. If the intent is unclear, the orchestrator asks whether you want an answer, a scoped correction or a new workflow before it starts anything. Explicit skill requests and approval boundaries still apply. For example, “change the language” may mean the reply, a documentation edit, or application localization; clarify which if the context does not establish it.
+
+This is a provider-neutral instruction in the shared contract, not an automatic runtime router. It applies when the host has the installed workflow instructions in context; for a fresh conversation, identify the task or invoke the appropriate skill. Reinstall after updating to obtain the new contract for every skill.
+
 ### Context management
 
 New subagents start with fresh conversation context by default. The root passes a compact task handoff, exact scope and useful references instead of the whole chat. This is separate from worktree isolation: the agents still share the task workspace and branch. A clear Direct task does not need planning or prior chat history. Reuse a writing agent for corrections to the same task while its context remains useful; independent reviews start fresh. Start fresh conversations for distinct tasks with the saved handoff.

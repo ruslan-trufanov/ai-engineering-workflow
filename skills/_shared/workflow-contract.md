@@ -1,4 +1,4 @@
-# Shared engineering workflow contract (v7)
+# Shared engineering workflow contract (v8)
 
 This is the canonical contract for all engineering skills. The installer supplies a copy as a reference in each skill. These are instructions interpreted by the native host, not a runtime or a security boundary.
 
@@ -19,6 +19,17 @@ This is the canonical contract for all engineering skills. The installer supplie
 - Use the host's documented fresh-context delegation mechanism if exposed. Read any installed host-specific appendix. Do not silently fall back to full history; if isolation is unavailable or unverified, report the limitation and ask before delegating with inherited history. Required independent review must still use a fresh context; if that is unavailable, report BLOCKED rather than simulate a reviewer or certify the result.
 - Reuse the existing writing agent for scoped corrections to the same approved task when its context is still useful and bounded, passing only relevant findings and changed evidence. If stale, overgrown or unavailable, launch a new isolated agent with a concise handoff and current diff. Do not reuse a writing agent as its independent reviewer. Each new independent review starts fresh and inspects the actual relevant changes, not the writer's reasoning or previous verdict.
 - For separate tasks or long sessions, prefer a new conversation with the agreed work item as the handoff; revalidate its approved scope and actual repository state. Keep reports concise. Use observed launch/context mode and token evidence when exposed by the host; otherwise state what is unknown, without extra agent calls or invented cost estimates.
+
+## Follow-up handling
+
+Before repeating a skill or delegating again, classify the latest user request against the active task, its approved scope, the current workspace and the last verified results. A previous skill invocation is not an instruction to run it again on every message. Respect an explicit new skill request; do not silently substitute a different workflow.
+
+- **Answer or clarification only:** If the user wants an explanation, translation of a chat response, status or other answer without changes, respond directly using existing evidence or targeted read-only inspection. Do not launch implementation/review agents, rerun a delivery, create a branch or mutate artifacts merely to answer.
+- **Bounded correction or continuation:** If the request clearly stays within the same authorized task, resolve the exact target and recheck readiness, workspace and approval boundaries. Reuse the task handoff and branch; resume only unfinished or affected stages, or use the applicable standalone skill when requested. Do not restart design, implementation or all delivery stages by default. Use the responsible native role for actual writes, following role-scope and correction-budget rules. An already delivered or merged task does not authorize new writes; establish a new task/approval before changing it.
+- **New task or material change:** If requirements, acceptance criteria, role scope, architectural decisions, dependencies or risks materially change, re-open readiness and obtain the required approval. Recommend design-work when design is needed; do not silently launch a full workflow or start a new branch.
+- **Unclear which action is intended:** After a lightweight read-only check, if it remains unclear whether the user wants a chat answer, scoped correction/standalone skill, or a new design/delivery, ask one focused clarification with the relevant options and recommendation. Wait for the answer before writing, invoking a different skill or delegating. Never guess or restart the previous workflow as a fallback.
+
+Preserve valid evidence only for unaffected scope, reconcile it with the actual final snapshot, and rerun all affected required tests, independent reviews and verification gates. If the impact cannot be bounded, rerun the necessary broader checks or ask for a scope decision. A previously requested standalone skill does not imply permission for subsequent unrelated stages. For an end-to-end task, required independent reviews and final verification still apply; only skip a stage with a scope-based reason and valid evidence where applicable. Do not fabricate new executions or bypass approvals, project requirements or human acceptance.
 
 ## Documentation contract
 
