@@ -79,6 +79,11 @@ case "$COMMAND" in
     ;;
 esac
 
+# Reject invalid settings for every selected host before writing any files.
+if $install_cursor; then validate_model_configs "$SOURCE_DIR" "$TARGET_DIR" cursor; fi
+if $install_codex; then validate_model_configs "$SOURCE_DIR" "$TARGET_DIR" codex; fi
+if $install_copilot; then validate_model_configs "$SOURCE_DIR" "$TARGET_DIR" copilot; fi
+
 if $install_cursor; then
   bash "$SOURCE_DIR/adapters/cursor/install.sh" "$SOURCE_DIR" "$TARGET_DIR"
   printf '\n'

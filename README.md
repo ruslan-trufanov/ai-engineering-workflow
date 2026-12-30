@@ -202,23 +202,62 @@ In Copilot CLI, custom agents can also be chosen with `/agent` (see current Copi
 | **Codex** | Custom agent files **cannot** override `sandbox_mode` or approval policy. Subagents inherit the parent session sandbox. Read-only roles are enforced by agent instructions only. Set a suitable parent sandbox before delegating. |
 | **Copilot** | Native-ish via `tools`: read-only roles get `read`, `search`, and `execute` (no `edit`). Writing roles omit `tools` (all tools). `execute` can still mutate via shell, so instructions remain required for true read-only behavior. |
 
-Neither adapter hardcodes model IDs. Agents inherit the parent/default model.
+No adapter hardcodes a model. With no optional model configuration, generated agents inherit the parent/default model.
 
-## Configure models later (optional)
+## Configure models (optional)
 
-### Cursor
+Keep model choices in adapter-specific data, not in shared roles, skills or the workflow contract. The installer reads these optional tab-separated files:
 
-Edit the generated file under `.cursor/agents/<name>.md` and set `model` to a supported ID, or leave `inherit`.
+- Workflow-wide defaults: `adapters/<host>/models.tsv` in this workflow checkout.
+- Project overrides: `.engineering/models/<host>.tsv` in the target repo, where `<host>` is `codex`, `cursor` or `copilot`.
 
-### Codex
+One row per role: `role<TAB>model<TAB>reasoning_effort`. The third field is optional and only accepted for Codex. Use actual tab characters. Blank lines and whole-line comments beginning with `#` are supported. For each role, the project row replaces the entire workflow-wide row; if neither exists, inherit. Set a role to `inherit` to reset its explicit model (and omit effort to reset that too). Duplicate or malformed rows fail before installation starts. These are installer inputs, not host-native configuration files.
 
-Edit `.codex/agents/<name>.toml` and optionally set `model` / `model_reasoning_effort`. Omitting them keeps parent inheritance.
+### Codex example
 
-### Copilot
+From the target repo root:
 
-Edit `.github/agents/<name>.agent.md` and optionally set `model`. Omitting it keeps the default/inherited model.
+```bash
+mkdir -p .engineering/models
+# Only create this file if it does not already exist; otherwise edit it.
+(set -o noclobber; printf '%s\t%s\t%s\n' \
+  architect gpt-6.3-astra medium \
+  developer gpt-6.2-sol medium \
+  test-writer gpt-6.2-sol low \
+  code-reviewer gpt-6.3-astra medium \
+  test-reviewer gpt-6.2-sol medium > .engineering/models/codex.tsv)
+/path/to/ai-engineering-workflow/install.sh codex
+```
 
-Prefer editing shared `agents/*.md` and re-running the installer when you want portable instruction changes. Keep model IDs only in the generated native files (or re-apply after install).
+Codex generates `model` and `model_reasoning_effort` in `.codex/agents/<role>.toml`. The root/orchestrator model remains your session choice; for routine delivery, try Sol at Light (CLI: low). For a complex architecture or review, consider Astra. This is a starting experiment, not a universal quality or cost guarantee. See [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+
+### Cursor and Copilot examples
+
+Use the same roles with two columns. Choose model identifiers actually available in the host and your account. For example, in `.engineering/models/cursor.tsv`:
+
+```tsv
+architect	claude-opus-5
+developer	claude-sonnet-5
+test-writer	claude-sonnet-5
+code-reviewer	claude-opus-5
+test-reviewer	claude-sonnet-5
+```
+
+Cursor also accepts supported bracket parameters in the model value (e.g. `claude-opus-5[effort=high]`). In `.engineering/models/copilot.tsv`, use the exact model identifier required by your Copilot client. An illustrative VS Code profile (replace names with those in your picker):
+
+```tsv
+architect	Claude Opus 5.5 (copilot)
+developer	Claude Sonnet 5.5 (copilot)
+test-writer	Claude Sonnet 5.5 (copilot)
+code-reviewer	GPT-6.3 Astra (copilot)
+test-reviewer	Claude Sonnet 5.5 (copilot)
+```
+
+Generic Copilot agent profiles emit only the documented `model` field, not a guessed reasoning field; configure other effort options in the host when supported. See [Cursor model configuration](https://cursor.com/docs/agent/subagents) and [Copilot custom agent configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration).
+
+Re-run the installer for the selected adapter, review any overwrite prompts, and reload the agent host. The installer does not modify either model configuration file. Declining an overwrite preserves the existing generated file, which may therefore still use the old model. Existing user-edited native files continue to work; migrate custom settings into the optional configuration if you want them regenerated across installs.
+
+Model/effort support and availability vary by client, account and plan. The installer checks safe file syntax, not model availability, and cannot enforce the host's runtime choice. The `deliver-task` Execution Trace distinguishes confirmed runtime model/effort from configuration; if the host doesn't expose them, it reports UNKNOWN. Verify actual settings and compare costs and quality on representative tasks before adopting a profile broadly.
 
 ## Project `AGENTS.md` vs shared workflow
 

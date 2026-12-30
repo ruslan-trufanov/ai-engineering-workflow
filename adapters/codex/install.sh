@@ -10,6 +10,7 @@ TARGET_DIR="${2:?target_dir required}"
 source "$SOURCE_DIR/adapters/lib.sh"
 
 require_shared_agents "$SOURCE_DIR"
+validate_model_configs "$SOURCE_DIR" "$TARGET_DIR" codex
 
 AGENTS_DIR="$TARGET_DIR/.codex/agents"
 SKILLS_DIR="$TARGET_DIR/.agents/skills"
@@ -19,11 +20,13 @@ warn_legacy_agent_names "$AGENTS_DIR" .toml
 
 # Codex custom agent files cannot set sandbox_mode / approval_policy.
 # Read-only behavior for architect and reviewers is instruction-based only.
-# Omit model fields so agents inherit the parent session model.
+# Optional model settings are resolved per role; omitted fields inherit.
 write_codex_agent() {
   local name="$1"
   local description
   description="$(agent_description "$SOURCE_DIR" "$name")"
+  local model effort
+  IFS=$'\t' read -r model effort < <(role_model_settings "$SOURCE_DIR" "$TARGET_DIR" codex "$name")
   local body="$SOURCE_DIR/agents/${name}.md"
   local dest="$AGENTS_DIR/${name}.toml"
   local tmp
@@ -37,6 +40,12 @@ write_codex_agent() {
   {
     printf 'name = "%s"\n' "$name"
     printf 'description = "%s"\n' "$description"
+    if [[ "$model" != inherit ]]; then
+      printf 'model = "%s"\n' "$model"
+    fi
+    if [[ -n "$effort" ]]; then
+      printf 'model_reasoning_effort = "%s"\n' "$effort"
+    fi
     printf 'developer_instructions = """\n'
     cat "$body"
     printf '\n"""\n'
