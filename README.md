@@ -41,11 +41,16 @@ The native host/root agent orchestrates native subagents. Skills are independent
 | `implement-task` | Authorized execution-ready task | Scoped implementation by designated writing role in the selected task workspace; DESIGN_REQUIRED if not ready |
 | `test-task` | Authorized ready task or approved plan | Independent tests and actual execution evidence |
 | `review-task` | Task, diff, branch or PR | Independent review findings |
+| `review-feedback` | Existing review reference or supplied feedback, with target changes | Numbered evidence-backed triage, proposed fixes and draft replies; stops for selection |
 | `verify-task` | Explicit task/diff and verification scope | Objective project-defined quality gate evidence |
 | `deliver-task` | Explicit task/plan and project workflow rules | End-to-end delivery report, stops before commit/push/PR |
 | `work-status` | Project or task | Read-only status and next step |
 
 A missing target or ambiguous active task requires confirmation; a writing skill requires an authorized execution-ready task and review-sized scope, not necessarily a formal plan. Use project-specific review-size guidance; file count is not a complexity metric. Large requests require design/decomposition before implementation; each delivery includes a clear next increment. The orchestrator keeps the authorized work item and evidence in the target project's existing plan system or agreed Markdown files (e.g. `.engineering/work/<id>.md`). These are checkpoint artifacts, not a new task-tracking runtime or authorization.
+
+### Review feedback
+
+Use `review-feedback <review reference>` (or provide comments as text and identify the change set). The project defines the authorized source and how the host reads it. Existing reviewers assess the supplied feedback against the actual changes, deduplicate by root cause, distinguish already addressed or invalid comments, and propose numbered fixes, replies and review-sized batches. For example, select items 2 and 4 and explicitly request `deliver-task` for the approved batch. No automatic implementation, external replies or thread resolution. A new independent review and verification are still required for end-to-end delivery of the resulting fix.
 
 ### Task readiness
 

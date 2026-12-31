@@ -11,6 +11,7 @@ cp -R "$original_source/adapters" "$original_source/agents" "$original_source/sk
 for check in cursor codex copilot; do rm -f "$SOURCE/adapters/$check/models.tsv"; done
 git -C "$SOURCE" init -q
 SKILLS=(design-work implement-task test-task review-task verify-task deliver-task start-project work-status)
+SKILLS+=(review-feedback)
 ROLES=(architect developer test-writer code-reviewer test-reviewer)
 for script in "$SOURCE/install.sh" "$SOURCE/adapters/lib.sh" "$SOURCE"/adapters/*/install.sh; do
   bash -n "$script"

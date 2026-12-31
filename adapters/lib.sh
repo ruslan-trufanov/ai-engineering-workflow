@@ -140,7 +140,7 @@ require_shared_agents() {
     fi
   done
   local skill
-  for skill in design-work implement-task test-task review-task verify-task deliver-task start-project work-status; do
+  for skill in design-work implement-task test-task review-task review-feedback verify-task deliver-task start-project work-status; do
     if [[ ! -f "$source_dir/skills/$skill/SKILL.md" ]]; then
       printf 'Missing shared skill: %s\n' "$source_dir/skills/$skill/SKILL.md" >&2
       return 1
