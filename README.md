@@ -73,7 +73,22 @@ The Codex installer appends its [native delegation guidance](adapters/codex/cont
 
 ### Documentation contract
 
-The shared contract defines responsibilities and discovery, not a mandatory folder layout. `start-project` proposes a documentation map; `design-work` identifies documentation impact and distinguishes a durable module specification or decision from a task plan; `deliver-task` keeps affected documentation and evidence consistent with implementation. Respect existing repositories and trackers.
+The shared contract defines responsibilities and discovery, not a mandatory folder layout. Use four complementary documentation concerns:
+
+| Concern | Examples |
+| --- | --- |
+| Requirements | Functional behavior, non-functional quality attributes and constraints, invariants |
+| Architecture | Components, responsibilities, dependencies, ADRs |
+| Contracts | Interfaces/signatures/types, communication protocols, data formats, state machines |
+| Conformance | Executable tests, fixtures, reference vectors or golden cases, benchmarks and thresholds |
+
+These are questions to cover where appropriate, not four required Markdown files. Code, schemas, tests and tracker records can be the authoritative sources; link to them instead of copying them.
+
+- `start-project`: propose the documentation map (source/path, purpose, ownership/update trigger and coverage status) for the project.
+- `design-work`: for an existing project, explicitly request a documentation assessment to map current sources and identify gaps without restarting project planning. For a feature/module, assess only affected concerns and propose necessary documentation or decisions separately from the task plan.
+- `implement-task` / `deliver-task`: consult the agreed sources; maintain only affected, authorized docs and verification evidence. No mandatory extra stage or full-project documentation review for routine changes.
+
+Keep product strategy, UI/interaction design, roadmap and task records distinct from the engineering concerns. Respect existing repositories, trackers and approved layouts.
 
 An illustrative layout for a new product (not a scaffold or required files):
 
