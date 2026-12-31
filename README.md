@@ -82,6 +82,8 @@ The shared contract defines responsibilities and discovery, not a mandatory fold
 | Contracts | Interfaces/signatures/types, communication protocols, data formats, state machines |
 | Conformance | Executable tests, fixtures, reference vectors or golden cases, benchmarks and thresholds |
 
+The four-part documentation taxonomy is adapted from [Timur Shemsedinov](https://github.com/tshemsedinov)'s [original post](https://t.me/HowProgrammingWorks/2250). Thanks to Timur for sharing the classification. This workflow adapts it into a project-specific documentation map and lifecycle across the engineering skills.
+
 These are questions to cover where appropriate, not four required Markdown files. Code, schemas, tests and tracker records can be the authoritative sources; link to them instead of copying them.
 
 - `start-project`: propose the documentation map (source/path, purpose, ownership/update trigger and coverage status) for the project.
