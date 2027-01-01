@@ -1,4 +1,4 @@
-# Shared engineering workflow contract (v9)
+# Shared engineering workflow contract (v10)
 
 This is the canonical contract for all engineering skills. The installer supplies a copy as a reference in each skill. These are instructions interpreted by the native host, not a runtime or a security boundary.
 
@@ -69,6 +69,20 @@ Record:
 - Status, test and review evidence, outstanding blockers, correction count, next step.
 
 Suggested states: DRAFT, PLANNED, APPROVED, IMPLEMENTING, TESTING, REVIEWING, VERIFIED, READY, BLOCKED, DELIVERED. Human acceptance and actual delivery are separate from READY. Treat a record as a checkpoint, not proof: reconcile with Git, tests and approvals. No silent progression merely because a status field says approved. Record actual commands/results and limitations.
+
+### Durable delivery checkpoints and interrupted runs
+
+For authorized multi-stage delivery, use the existing approved work item. Do not create a second tracker or write checkpoints for answer-only or read-only standalone requests. Obtain authorization for the record independently of authorization to implement.
+
+- At delivery setup, record the task/plan revision and approval provenance, applicable stage order/roles, verified repository/base/workspace and task branch when established, and correction budget. If the authorized record is unavailable, resolve its location/permission or report BLOCKED before starting execution.
+- Immediately before launching an applicable execution stage (including root verification, corrections and reruns), persist its intent, input snapshot, scope, responsible role and IN_PROGRESS stage state. Reserve a correction round before starting a new round; resuming the same round does not reset or increment that reservation. A pre-launch entry records intent, not proof of agent invocation.
+- Immediately after the stage returns, persist its observed outcome, actual invocation reference when exposed, changed paths and snapshot, gate evidence, unresolved findings, remaining budget and next step. Distinguish completed agent execution from successful checks. Record omitted/deferred stages with reasons. Do not wait until the final report.
+- If a limit, crash or disconnect prevents recording completion, IN_PROGRESS is the last known stage state, not a confirmed live agent or success. Resume only after an explicit request. Determine whether a prior writer remains active; if concurrent activity or ownership cannot be established safely, stop. Never duplicate an active writer.
+- Reconcile the authorized task revision and current project rules with the actual repository, base, HEAD, branch/worktree and staged, unstaged and untracked changes. Missing checkout/checkpoint/expected changes, unrelated edits, or material scope changes require resolution before execution. Do not silently recreate, reset, stash, switch, commit or push to recover work.
+- Retain only completed evidence that matches the relevant inputs/outputs and current requirements. An interrupted writer may have left task-owned partial changes; use the responsible writing role in the same workspace to inspect and complete only unfinished authorized work. If completeness is uncertain, reconcile the diff rather than assuming success or restarting from scratch. Rerun incomplete or invalidated required checks and independent reviews against the actual final snapshot, using fresh reviewers. Do not repeat unaffected completed stages merely because the conversation changed. Stop when further corrections require a new budget or approval.
+- Keep checkpoint bookkeeping (status, timestamps and trace entries) distinct from the reviewed requirements, code, tests and durable docs when binding evidence to the snapshot. Bookkeeping updates alone do not invalidate unchanged evidence; actual relevant content changes do. Preserve human approval boundaries, project role restrictions and actual gate results. Do not store credentials or fabricate missing evidence.
+
+A new conversation can continue from the verified work item and matching workspace without the old chat. These are host-interpreted instructions, not automatic recovery, a promise to checkpoint after a crash, or authorization to wake on a limit reset.
 
 Input resolution:
 - A single explicitly named task/ref takes precedence.
