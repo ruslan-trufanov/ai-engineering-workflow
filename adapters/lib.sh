@@ -77,13 +77,14 @@ validate_model_config() {
     printf 'Unreadable model configuration: %s\n' "$path" >&2
     return 1
   fi
+  # Escape regex delimiters even inside character classes for BSD/macOS awk.
   LC_ALL=C awk -F '\t' -v host="$host" '
     { sub(/\r$/, "") }
     /^[[:space:]]*($|#)/ { next }
     {
       if ($1 !~ /^(architect|developer|test-writer|code-reviewer|test-reviewer)$/ ||
           seen[$1]++ || NF < 2 || NF > 3 ||
-          $2 !~ /^[[:alnum:]][[:alnum:] ._:/()+-]*(\[[[:alnum:]_,=./-]*\])?$/ ||
+          $2 !~ /^[[:alnum:]][[:alnum:] ._:\/()+-]*(\[[[:alnum:]_,=.\/-]*\])?$/ ||
           (host != "cursor" && $2 ~ /\[/) ||
           (NF == 3 && (host != "codex" ||
               $3 !~ /^(none|minimal|low|medium|high|xhigh|max)$/))) {
