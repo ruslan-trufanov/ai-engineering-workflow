@@ -118,9 +118,9 @@ mkdir "$model_source"
 cp -R "$SOURCE/adapters" "$SOURCE/agents" "$SOURCE/skills" "$SOURCE/install.sh" "$model_source/"
 # Isolate this fixture from a developer's own optional source-wide configuration.
 for check in cursor codex copilot; do rm -f "$model_source/adapters/$check/models.tsv"; done
-printf 'architect\tgpt-6.3-astra\tmedium\ndeveloper\tgpt-6.2-sol\tmedium\n' > "$model_source/adapters/codex/models.tsv"
-printf 'architect\tclaude-opus-5[effort=high]\ndeveloper\tclaude-sonnet-5\n' > "$model_source/adapters/cursor/models.tsv"
-printf 'architect\tClaude Opus 5.5 (copilot)\ndeveloper\tClaude Sonnet 5.5 (copilot)\n' > "$model_source/adapters/copilot/models.tsv"
+printf 'architect\tvendor/model-v1\tmedium\ndeveloper\tgpt-6.2-sol\tmedium\n' > "$model_source/adapters/codex/models.tsv"
+printf 'architect\tvendor/claude-opus-5[effort=high,variant=foo/bar]\ndeveloper\tclaude-sonnet-5\n' > "$model_source/adapters/cursor/models.tsv"
+printf 'architect\tVendor/Claude Opus 5.5 (copilot)\ndeveloper\tClaude Sonnet 5.5 (copilot)\n' > "$model_source/adapters/copilot/models.tsv"
 target="$TEMP/model-target"
 mkdir -p "$target/.engineering/models"
 git -C "$target" init -q
@@ -129,15 +129,15 @@ printf 'developer\tinherit\ntest-writer\tclaude-sonnet-5\n' > "$target/.engineer
 printf 'developer\tinherit\ncode-reviewer\tGPT-6.3 Astra (copilot)\n' > "$target/.engineering/models/copilot.tsv"
 cp -R "$target/.engineering/models" "$TEMP/input-models"
 (cd "$target" && bash "$model_source/install.sh" all) > "$TEMP/models.log"
-grep -Fxq 'model = "gpt-6.3-astra"' "$target/.codex/agents/architect.toml"
+grep -Fxq 'model = "vendor/model-v1"' "$target/.codex/agents/architect.toml"
 grep -Fxq 'model_reasoning_effort = "medium"' "$target/.codex/agents/architect.toml"
 ! grep -Eq '^(model|model_reasoning_effort)[[:space:]]*=' "$target/.codex/agents/developer.toml" || exit 1
 grep -Fxq 'model = "gpt-6.2-sol"' "$target/.codex/agents/test-writer.toml"
 grep -Fxq 'model_reasoning_effort = "low"' "$target/.codex/agents/test-writer.toml"
-grep -Fxq 'model: "claude-opus-5[effort=high]"' "$target/.cursor/agents/architect.md"
+grep -Fxq 'model: "vendor/claude-opus-5[effort=high,variant=foo/bar]"' "$target/.cursor/agents/architect.md"
 grep -Fxq 'model: inherit' "$target/.cursor/agents/developer.md"
 grep -Fxq 'model: "claude-sonnet-5"' "$target/.cursor/agents/test-writer.md"
-grep -Fxq 'model: "Claude Opus 5.5 (copilot)"' "$target/.github/agents/architect.agent.md"
+grep -Fxq 'model: "Vendor/Claude Opus 5.5 (copilot)"' "$target/.github/agents/architect.agent.md"
 ! grep -q '^model:' "$target/.github/agents/developer.agent.md" || exit 1
 grep -Fxq 'model: "GPT-6.3 Astra (copilot)"' "$target/.github/agents/code-reviewer.agent.md"
 grep -Fxq 'readonly: true' "$target/.cursor/agents/architect.md"
@@ -157,6 +157,19 @@ for value in 'developer\tfoo\tmedium' 'unknown\tfoo' 'developer\tfoo\ndeveloper\
   if (cd "$bad" && bash "$model_source/install.sh" all) > "$TEMP/model-invalid.log" 2>&1; then exit 1; fi
   grep -q 'Invalid model configuration' "$TEMP/model-invalid.log"
   test ! -e "$bad/.cursor" && test ! -e "$bad/.codex" && test ! -e "$bad/.github"
+done
+# Bracket suffixes are Cursor-only; reject malformed suffixes and injection-like data.
+for check in codex copilot; do
+  printf 'developer\tvendor/model[effort=high]\n' > "$bad/.engineering/models/$check.tsv"
+  if (cd "$bad" && bash "$model_source/install.sh" "$check") > "$TEMP/model-invalid.log" 2>&1; then exit 1; fi
+  grep -q 'Invalid model configuration' "$TEMP/model-invalid.log"
+  test ! -e "$bad/.cursor" && test ! -e "$bad/.codex" && test ! -e "$bad/.github"
+done
+for value in 'developer\tvendor/model[effort=high' 'developer\tvendor/model[effort=high;bad]' 'developer\tvendor/model[effort=high]extra' 'developer\t/vendor/model'; do
+  printf '%b\n' "$value" > "$bad/.engineering/models/cursor.tsv"
+  if (cd "$bad" && bash "$model_source/install.sh" cursor) > "$TEMP/model-invalid.log" 2>&1; then exit 1; fi
+  grep -q 'Invalid model configuration' "$TEMP/model-invalid.log"
+  test ! -e "$bad/.cursor"
 done
 printf 'developer\tgpt-6.2-sol\tinvalid\n' > "$bad/.engineering/models/codex.tsv"
 if (cd "$bad" && bash "$model_source/install.sh" codex) > "$TEMP/model-invalid.log" 2>&1; then exit 1; fi
