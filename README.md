@@ -53,7 +53,18 @@ A missing target or ambiguous active task requires confirmation; a writing skill
 - **Planned:** Use `design-work` for unresolved design or risks, broader work, or when you want architectural options. Approve the resulting task/plan before mutation. An exact previously approved plan can be reused.
 - **Unsure?** Invoke `implement-task`. If the readiness gate fails because design is needed, it returns DESIGN_REQUIRED with reasons and recommends `design-work`; it does not silently start Architect. Missing input instead prompts for clarification. In end-to-end `deliver-task`, planning when required is part of the requested workflow, but approval remains mandatory.
 
-Role selection is project-defined. The core has no named delivery profiles or mandatory fixed agent sequence. A project may configure stages and roles in AGENTS.md. Without such rules, the orchestrator selects the necessary work from the explicit scope and role boundaries, and asks when unclear. Independent review and objective verification remain necessary for delivery. A bug fix includes diagnosis/reproduction and regression verification. Unknown material risks require design.
+### Task complexity and role routing
+
+Before delegating a task, the root classifies it using solution uncertainty, affected component boundaries, regression/business risk and verification feasibility/scope; record a brief rationale and applicable roles/checks. No separate classifier agent or file-count/LOC threshold.
+
+| Complexity | Typical scope and default delivery routing |
+| --- | --- |
+| Simple | Known, localized low-risk change: Developer + independent Code Reviewer for production changes, test-writing/review roles when applicable. |
+| Standard | Routine behavior change: Developer, applicable Test Writer and independent reviewers; Architect only if planning is required or requested. |
+| Complex | Cross-component, new contract or uncertain solution: Architect and approved design, all applicable writing/review roles. |
+| Critical | Significant data, security, backward-compatibility, business or irreversible risk: Architect, approved design, explicit owner approval of risk and scope, all applicable roles and heightened verification. |
+
+High risk overrides small scope. Reassess when new facts change the classification; reopen readiness/approval before further writes when gates or scope change. Complexity is distinct from readiness, review severity and model configuration. These are defaults, not a fixed agent sequence: project rules and the actual authorized role scope still determine applicable stages (test-only work need not invoke Developer). Standalone skills do not launch unrelated stages. Independent review and objective verification remain necessary for delivery. A bug fix includes diagnosis/reproduction and regression verification. Unknown material risks require design.
 
 Examples: an explicit request to remove an unused function after checking references, or migrate a test to an existing pattern while preserving coverage, may be Direct. A flaky test with unknown cause or a new subsystem needs investigation/design. A tracker ticket alone is not user authorization; the user must request execution.
 
