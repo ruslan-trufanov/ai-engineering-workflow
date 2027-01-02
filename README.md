@@ -71,6 +71,12 @@ New subagents start with fresh conversation context by default. The root passes 
 
 The Codex installer appends its [native delegation guidance](adapters/codex/context-management.md) to each installed contract, using `fork_turns="none"` when the spawn tool exposes it. This is an instruction for the invoking agent, not an agent TOML configuration or enforced runtime feature. Other hosts receive only the provider-neutral contract. If a host cannot provide fresh context, the root reports that limitation rather than silently copying the full history. Required independent review remains mandatory.
 
+### Token usage reporting
+
+Every independently invoked skill includes a Token Usage Report at exit, scoped to that execution. `deliver-task` additionally aggregates attributable consumption from its actual stages and corrections/resumed runs, without counting nested skill summaries twice. The shared contract defines measured, estimated (only when defensible), partial and unknown usage, distinguishes input/output from any cached-input or reasoning-output subsets, and reports root and participating role totals when the native host exposes them.
+
+For example, after `implement-task`, the report might contain the Developer's observed usage and root usage if available. A delivery with only an unattributed native total reports that total and unknown role usage, not invented per-agent numbers. Missing telemetry does not block delivery. The workflow does not collect telemetry itself, calculate dollar cost, or infer subscription-limit consumption. Availability and attribution depend on the specific host/client and version; reinstall the adapter to receive the updated contract.
+
 ### Documentation contract
 
 The shared contract defines responsibilities and discovery, not a mandatory folder layout. Use four complementary documentation concerns:

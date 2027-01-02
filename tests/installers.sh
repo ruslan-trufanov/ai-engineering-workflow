@@ -71,7 +71,13 @@ for host in cursor codex copilot all; do
           cmp "$SOURCE/skills/_shared/workflow-contract.md" "$target/$skills/$skill/references/workflow-contract.md"
           if grep -q 'fork_turns' "$target/$skills/$skill/references/workflow-contract.md"; then exit 1; fi
         fi
+        # The common usage contract must reach every independent skill on every host.
+        grep -Fxq '## Token usage reporting' "$target/$skills/$skill/references/workflow-contract.md"
+        if [[ "$skill" == deliver-task ]]; then
+          grep -Fxq '## Token Usage Report' "$target/$skills/$skill/SKILL.md"
+        fi
         if [[ "$check" == codex ]]; then
+          grep -Fxq '### Codex token usage evidence' "$target/$skills/$skill/references/workflow-contract.md"
           grep -q 'allow_implicit_invocation: false' "$target/$skills/$skill/agents/openai.yaml"
         fi
       done
