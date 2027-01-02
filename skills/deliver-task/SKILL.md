@@ -27,5 +27,8 @@ Keep a compact trace from actual native delegation results as stages run. Persis
 - List any omitted stages with a short reason (not applicable, pending, or blocked); indicate planning or verification performed by the root as root work, not as a native subagent. Keep role selection project-defined.
 - Use one concise row per execution (Stage | Role | Agent ID | Model | Reasoning | Status | Outcome). Reuse existing evidence; do not spawn extra agents, repeat work, or perform additional tool calls solely to generate the trace.
 
+## Token Usage Report
+Apply the shared Token usage reporting policy to each applicable stage and the overall delivery. Persist trustworthy available usage with the existing checkpoints, including actual correction/retry/resume consumption. Use the execution trace to identify participating roles; summarize each role and root when attributable, and the total or explicitly partial subtotal. Scope usage to this authorized task, exclude duplicated nested-skill totals, and label prior and current measurements. If a host cannot attribute usage to particular agents, state that limitation rather than assigning the host aggregate to them.
+
 ## Output
-Required final report per contract, execution trace, actual checks, documentation updates or reason not applicable, individual review findings and unresolved issues, next small deliverable. Human approval of delivery is a separate action.
+Required final report per contract, execution trace, token usage report, actual checks, documentation updates or reason not applicable, individual review findings and unresolved issues, next small deliverable. Human approval of delivery is a separate action.
