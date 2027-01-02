@@ -71,7 +71,12 @@ for host in cursor codex copilot all; do
           cmp "$SOURCE/skills/_shared/workflow-contract.md" "$target/$skills/$skill/references/workflow-contract.md"
           if grep -q 'fork_turns' "$target/$skills/$skill/references/workflow-contract.md"; then exit 1; fi
         fi
-        # The common usage contract must reach every independent skill on every host.
+        # The common complexity and usage policies must reach every skill on every host.
+        grep -Fxq '# Shared engineering workflow contract (v12)' "$target/$skills/$skill/references/workflow-contract.md"
+        grep -Fxq '## Task complexity and routing' "$target/$skills/$skill/references/workflow-contract.md"
+        for level in Simple Standard Complex Critical; do
+          grep -Fq "| $level |" "$target/$skills/$skill/references/workflow-contract.md"
+        done
         grep -Fxq '## Token usage reporting' "$target/$skills/$skill/references/workflow-contract.md"
         if [[ "$skill" == deliver-task ]]; then
           grep -Fxq '## Token Usage Report' "$target/$skills/$skill/SKILL.md"

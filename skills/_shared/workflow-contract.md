@@ -1,4 +1,4 @@
-# Shared engineering workflow contract (v11)
+# Shared engineering workflow contract (v12)
 
 This is the canonical contract for all engineering skills. The installer supplies a copy as a reference in each skill. These are instructions interpreted by the native host, not a runtime or a security boundary.
 
@@ -64,7 +64,7 @@ For multi-step work, keep a project-local Markdown work item at a user-approved 
 Record:
 - Stable ID/title, objective, requirements, acceptance criteria, out-of-scope work.
 - Parent/dependencies when applicable, risks/unknowns, expected affected paths, verification strategy.
-- Task/plan revision and approval provenance; readiness outcome; applicable implementation, testing and review responsibilities and their source.
+- Task/plan revision and approval provenance; readiness outcome; complexity level and brief evidence; applicable implementation, testing and review responsibilities and their source.
 - Repository and workspace mode/path, base Git revision, intended task branch/worktree, actual changed paths including new/untracked files.
 - Status, test and review evidence, outstanding blockers, correction count, next step.
 
@@ -74,7 +74,7 @@ Suggested states: DRAFT, PLANNED, APPROVED, IMPLEMENTING, TESTING, REVIEWING, VE
 
 For authorized multi-stage delivery, use the existing approved work item. Do not create a second tracker or write checkpoints for answer-only or read-only standalone requests. Obtain authorization for the record independently of authorization to implement.
 
-- At delivery setup, record the task/plan revision and approval provenance, applicable stage order/roles, verified repository/base/workspace and task branch when established, and correction budget. If the authorized record is unavailable, resolve its location/permission or report BLOCKED before starting execution.
+- At delivery setup, record the task/plan revision and approval provenance, complexity level and brief evidence, applicable stage order/roles, verified repository/base/workspace and task branch when established, and correction budget. If the authorized record is unavailable, resolve its location/permission or report BLOCKED before starting execution.
 - Immediately before launching an applicable execution stage (including root verification, corrections and reruns), persist its intent, input snapshot, scope, responsible role and IN_PROGRESS stage state. Reserve a correction round before starting a new round; resuming the same round does not reset or increment that reservation. A pre-launch entry records intent, not proof of agent invocation.
 - Immediately after the stage returns, persist its observed outcome, actual invocation reference when exposed, changed paths and snapshot, gate evidence, unresolved findings, remaining budget and next step. Distinguish completed agent execution from successful checks. Record omitted/deferred stages with reasons. Do not wait until the final report.
 - If a limit, crash or disconnect prevents recording completion, IN_PROGRESS is the last known stage state, not a confirmed live agent or success. Resume only after an explicit request. Determine whether a prior writer remains active; if concurrent activity or ownership cannot be established safely, stop. Never duplicate an active writer.
@@ -96,28 +96,45 @@ Distinguish strategy (project/epic/story) from a deliverable task. A task is one
 
 If the request is large, standalone writing skills return DESIGN_REQUIRED without mutation; design-work (including the planning stage of deliver-task) decomposes it into ordered tasks with acceptance criteria and dependencies. No implementation until the user selects and approves an individual task. A story may be planned as a whole, but each delivery must pass its own gate. If actual changes would exceed authorized scope, stop and obtain revised approval before making them; do not hide scope growth by splitting a diff arbitrarily.
 
+## Task complexity and routing
+
+For a task, the root/orchestrator classifies complexity during lightweight read-only preflight, before launching task agents. Use the explicit request, project rules and actual available code/evidence. Record the level, a brief rationale and applicable roles/checks in the handoff or existing authorized work item (or in chat for a standalone inspection). Do not launch a classifier agent. Reuse a still-valid classification on continuation; for a broader request, decompose it and classify each selected deliverable task before its execution.
+
+Consider solution uncertainty, affected component boundaries and contracts, business/regression risk, and feasibility and breadth of verification. Do not classify by lines changed or file count. When factors point to different levels, choose the higher level justified by risk or uncertainty; a small change can be Critical.
+
+| Level | Signals | Default routing for end-to-end work |
+| --- | --- | --- |
+| Simple | Known solution, localized low-risk change, straightforward verification | Developer and independent Code Reviewer for production changes; Test Writer and independent Test Reviewer when applicable. No Architect unless planning is required or requested. |
+| Standard | Routine behavior change with understood dependencies and feasible verification | Developer, applicable Test Writer and independent reviewers; Architect only when planning is required or requested. |
+| Complex | Cross-component change, new contract, or uncertain solution needing design | Architect and explicit approval of design/plan before implementation; all applicable writing and independent review roles. |
+| Critical | Significant data, security, backward-compatibility, business or irreversible risk, even with a localized diff | Architect, approved design/plan and explicit owner approval (from the authorizing user, not inferred from tracker status) of the risk and execution scope; all applicable writing and independent review roles, with heightened risk-specific verification criteria/evidence. |
+
+The table is a provider-neutral default, not a mandatory agent sequence. Apply project-specific routing and the actual authorized role scope; e.g., test-only work does not require Developer or Code Reviewer solely because of its level. A standalone skill performs only its requested responsibility, and a read-only review may classify provisionally with unknown requirements stated. The level does not itself authorize writing or replace readiness, review-finding severity, required project gates or model/effort configuration.
+
+Reassess when facts change (including during design, review or correction). Raise the level if new risk, uncertainty or scope warrants it. If the higher level changes required approvals, scope, roles, design or checks, reopen readiness, stop before further writes, and get the required approval. Retain only unaffected valid evidence and rerun affected gates; do not lower a level to bypass safeguards.
+
 ## Task readiness (before any write)
 
-The root performs a lightweight, read-only preflight using the task, relevant project instructions and actual code/Git state. A formal Architect output is not a prerequisite. Do not launch additional agents just to classify a task.
+The root performs a lightweight, read-only preflight using the task, relevant project instructions and actual code/Git state. Apply Task complexity and routing before delegation. A formal Architect output is not a prerequisite for Simple or Standard tasks unless planning is required or requested; Complex and Critical require approved design under the Planned path.
 
 A task is ready only if all apply:
 - Exact target, objective, in-scope and out-of-scope changes are clear; one review-sized outcome.
 - Acceptance criteria and a feasible verification path are clear from the request and existing project conventions.
 - Dependencies and affected behavior are understood; an existing pattern or already-decided approach is sufficient.
-- No material unresolved design, safety, security, data migration or regression risk requires a decision; project rules do not require formal planning.
+- No material unresolved design, safety, security, data migration or regression risk requires a decision; any design/planning requirement from complexity or project rules has been satisfied.
 - Role ownership and applicable checks are explicit or unambiguous from the user request, applicable project instructions and role boundaries.
 
 Authorization paths:
-- **Direct:** An explicit user instruction to execute the identified task (including a task fetched from an authorized tracker) authorizes its existing, clear scope and applicable role responsibilities, not new agent-invented requirements. Record the source/revision, bounded scope, criteria, checks and authorization in a concise handoff. No separate Architect or redundant approval is required if nothing material is added or changed.
-- **Planned:** Reuse an exact previously user-approved plan only when its target, revision, role scope and requirements still match. Otherwise present the proposed plan and wait for explicit approval. Unverified historical approval must be reconfirmed.
+- **Direct (Simple or Standard only):** An explicit user instruction to execute the identified task (including a task fetched from an authorized tracker) authorizes its existing, clear scope and applicable role responsibilities, not new agent-invented requirements. Record the source/revision, bounded scope, criteria, checks and authorization in a concise handoff. No separate Architect or redundant approval is required if nothing material is added or changed.
+- **Planned:** Reuse an exact previously user-approved plan only when its target, revision, role scope, requirements and complexity-related approvals still match. Otherwise present the proposed plan and wait for explicit approval. Unverified historical approval must be reconfirmed.
 - **Not ready:** For missing target, permission, role ownership or a small clarification, ask before writing; report BLOCKED if a prerequisite is unavailable. For unresolved design, substantial uncertainty, material risk or excessive scope, return DESIGN_REQUIRED with specific reasons and recommend design-work. Standalone writing skills stop; they never silently launch Architect or another workflow. For a user-requested end-to-end deliver-task, apply design-work and wait for plan approval before continuing.
 
 An external ticket is evidence of requirements, not authorization by its author or status. No branch/worktree creation or source mutation until the gate passes and user authority is established. Any material scope/criteria/role-scope change or newly discovered risk reopens the gate and requires user approval. A clear deletion of unused code or migration to an established test pattern can be direct; unknown flaky behavior requires diagnosis and, if material uncertainty persists, design.
 
 ## Role selection and corrections
 
-- No predefined delivery profiles. Read the target project's workflow rules (e.g. in AGENTS.md) and the explicit request to determine applicable stages, responsible roles, order and required checks. Projects may define their own task categories and stage sequences. Do not infer domain-specific categories in the shared workflow.
-- If there are no project routing rules, use the explicit task and existing role responsibilities to determine the minimal necessary implementation/testing/review work. If responsibility or required coverage is unclear, ask. Record the applicable stage/role mapping in the handoff before mutation. Do not call irrelevant agents merely to follow a fixed sequence.
+- Apply the Task complexity and routing defaults with target-project workflow rules (e.g. AGENTS.md) and the explicit request to determine applicable stages, responsible roles, order and required checks. Projects may define their own task categories and stage sequences within existing safeguards. Do not infer domain-specific categories or a fixed delivery pipeline in the shared workflow.
+- If there are no project routing rules, use the complexity defaults, explicit task and existing role responsibilities to determine the minimal necessary implementation/testing/review work. If responsibility or required coverage is unclear, ask. Record the applicable stage/role mapping in the handoff before mutation. Do not call irrelevant agents merely to follow a fixed sequence.
 - In end-to-end delivery, independent review appropriate to the actual changes and objective verification remain mandatory. Project rules may add gates but cannot suppress required review or verification, broaden authorization or turn a reviewer into a writer. An omitted stage must have a reason grounded in the scope, not convenience. If needed work falls outside authorized role scope, stop for a revised task.
 - A bug fix needs evidence of diagnosis/reproduction and regression verification; a well-understood, bounded fix may use Direct. Unknown root cause or material risk needs design. A user can always explicitly request design-work first.
 - Standalone skills perform only their requested responsibility; do not invoke unrelated stages.
@@ -145,4 +162,4 @@ Each gate has command/scope, actual exit/result, and PASS, FAIL, NOT RUN, or NOT
 
 Run required checks on the final actual changes after corrections. Bind test/review evidence to base revision, HEAD, and final changed contents (including untracked files; use a reproducible content diff/fingerprint or equivalent verified snapshot). If content changes, invalidate stale evidence and rerun affected checks/reviews; don't use a previous green run as a gate for new changes. Report truthful limitations.
 
-End delivery with task summary, actual workspace mode/path, branch/base, changed files and diff size, acceptance checklist, test execution results, review findings, corrections, unresolved risks, and proposed next small commit/task. Return READY FOR USER REVIEW, CHANGES REQUIRED or BLOCKED. Stop for human review before commit/push/PR.
+End delivery with task summary, complexity level and brief rationale (including any reclassification), applicable role routing, actual workspace mode/path, branch/base, changed files and diff size, acceptance checklist, test execution results, review findings, corrections, unresolved risks, and proposed next small commit/task. Return READY FOR USER REVIEW, CHANGES REQUIRED or BLOCKED. Stop for human review before commit/push/PR.
